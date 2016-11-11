@@ -173,7 +173,7 @@ In command trigger, there are 2 parts must concern about trait, command and cond
    The following snippet is for non trait command and trait enabled condition(target thing of command is not using trait, and condition of thing is using trait). The opposite usage is similar, so it is not listed in this document. 
 
    ```
-  var conditionBasicAlias = "BasicFeatureAlias";
+  var conditionBasicAlias = "BasicFeatureAlias2";
   var conditionHumidityAlias = "HumidityAlias2";
 
   var actions = [{"setHumidity": 30}];
