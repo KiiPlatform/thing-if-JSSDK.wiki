@@ -159,7 +159,8 @@ In command trigger, there are 2 parts must concern about trait, command and cond
   var clause2 = ThingIF.Range.greaterThan("humidity", 80, conditionHumidityAlias);
   var condition = new ThingIF.Condition(new ThingIF.And(clause1, clause2));
   var statePredicate = new ThingIF.StatePredicate(condition, ThingIF.TriggersWhen.CONDITION_TRUE);
-  var triggerCommandObject = new ThingIF.TriggerCommandObject(actions);
+  var commandTargetID = new ThingIF.TypedID(ThingIF.Types.Thing, "another thing to receive command");
+  var triggerCommandObject = new ThingIF.TriggerCommandObject(commandTargetID);
   var request = new ThingIF.PostCommandTriggerRequest(triggerCommandObject, statePredicate);
   api.postCommandTrigger(request).then(function(trigger) {
     // Do something
@@ -167,7 +168,9 @@ In command trigger, there are 2 parts must concern about trait, command and cond
     // Error handling
   });
       ```
- - condition and target of command are different things(cross thing command trigger), and one thing using trait and another thing not using trait. The following snippet is for non trait command and trait enabled condition(target thing of command is not using trait, and condition of thing is using trait). The opposite usage is similar, so it is not listed in this document. 
+ - condition and target of command are different things(cross thing command trigger), and one thing using trait and another thing not using trait. 
+
+   The following snippet is for non trait command and trait enabled condition(target thing of command is not using trait, and condition of thing is using trait). The opposite usage is similar, so it is not listed in this document. 
 
    ```
   var conditionBasicAlias = "BasicFeatureAlias";
