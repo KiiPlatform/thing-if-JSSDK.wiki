@@ -4,8 +4,8 @@ Changes in v1.0.0 is listed in this PR: https://github.com/KiiPlatform/thing-if-
 In this page, expected/unexpected usages are list with snippets for the changed API.
 
 ### Command APIs
-
-#### 1. ThingIFAPI#postNewCommand
+In this section only list APIs in ThingIFAPI. APIAuthor has the similar usages.
+#### 1. ThingIFAPI#postNewCommand and PostCommandRequest
 - Expected Usage
  - Non trait
    If target thing of the command is not using trait, actions in the command must not include trait. 
@@ -67,3 +67,25 @@ In this page, expected/unexpected usages are list with snippets for the changed 
         // error must be returned
      });      
    ```
+#### 2. Command and query command APIs
+There are 2 APIs to query command: ThingIFAPI#listCommands and ThingIFAPI#getCommand. Since the actions and actionResults in Command class are array of Object instance, before extracting single action or result developer must confirm trait alias first.
+
+### Trigger APIs
+
+#### 1. Command trigger APIs: ThingIFAPI#postCommandTrigger/patchCommandTrigger
+In command trigger, there are 2 parts must concern about trait, command and condition. 
+
+- Expected usages
+ - both condition and command without trait. The target of command and condition of things can be same or different.
+ - both condition and command using trait. The target of command and condition of things can be same or different.
+ - condition and target of command are different things(cross thing command trigger), and one thing using trait and another thing not using trait.
+
+- Unexpected usages
+ - only command is invalid. The unexpected usages for this cases can refer to Command APIs
+ - only condition is invalid.
+ - both command and condition are invalid. 
+
+#### 2. Servercode trigger APIs: ThingIFAPI#postServercodeTrigger/patchServercodeTrigger
+In servercode trigger, there is only 1 part must concern about trait: condition.
+The usages can refer the condition of command trigger. 
+  
