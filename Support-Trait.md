@@ -50,3 +50,20 @@ In this page, expected/unexpected usages are list with snippets for the changed 
         // Handle error
      });    
    ``` 
+- Unexpected usages
+ - Target thing of command is using trait, but non trait actions passed. SDK does not validate command format, and server must return error, then SDK return validation error. 
+ - Target thing of command is not using trait, but trait actions passed. SDK does not validate command format, and server must return error, then SDK return validation error. 
+ - Target thing of command is using trait, and invalid trait actions passed(trait alias not existing or action is not defined in the trait). SDK does not validate command format, and server must return error, then SDK return validation error.
+ - Target thing of command is using trait, actions is combined with trait actions and non trait actions. SDK does not validate command format, and server must return error, then SDK return validation error.
+   For example of the following snippet:
+   ```
+     var basicAlias = "BasicFeaturesAlias";
+     var basicActions = [{"turnPower": true}, {"setPresetTemperature": 25}];
+     var nonTraitActions = {"setPresetHumidity": 50}
+     var commandActions = [{basicAlias: basicActions}, nonTraitActions];
+     var request = new ThingIF.PostCommandRequest(commandActions);
+     api.postNewCommand(request).then(function(request) {
+     }).catch(function(err){
+        // error must be returned
+     });      
+   ```
