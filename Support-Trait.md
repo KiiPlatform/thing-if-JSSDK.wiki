@@ -193,7 +193,28 @@ In command trigger, there are 2 parts must concern about trait, command and cond
 - Unexpected usages
  - only command is invalid. The unexpected usages for this cases can refer to Command APIs
  - only condition is invalid.
- - both command and condition are invalid. 
+  - Condition of thing is using trait, but clause in condition doesn't using trait
+  - Condition of thing is not using trait, but clause in condition uses trait
+  - Condition of thing is using trait, but clause in condition combined with non trait clause and trait clause. 
+    
+    It can happen when using And/Or clause, combining simple clauses, while some clauses are using trait but some clauses are not using trait. For example: 
+
+    ```
+  var conditionHumidityAlias = "HumidityAlias2";
+  var clause1 = ThingIF.Equals("power", "true");
+  var clause2 = ThingIF.Range.greaterThan("humidity", 80, conditionHumidityAlias);
+  var condition = new ThingIF.Condition(new ThingIF.And(clause1, clause2));
+  var statePredicate = new ThingIF.StatePredicate(condition, ThingIF.TriggersWhen.CONDITION_TRUE);
+  var commandTargetID = new ThingIF.TypedID(ThingIF.Types.Thing, "another thing to receive command");
+  var triggerCommandObject = new ThingIF.TriggerCommandObject(commandTargetID);
+  var request = new ThingIF.PostCommandTriggerRequest(triggerCommandObject, statePredicate);
+  api.postCommandTrigger(request).then(function(trigger) {
+  }).catch(function(err){
+    // Error should be returned.
+  });
+     
+    ```
+ - both command and condition are invalid. Combined with the above unexpected usages. 
 
 #### 2. Servercode trigger APIs: ThingIFAPI#postServercodeTrigger/patchServercodeTrigger
 In servercode trigger, there is only 1 part must concern about trait: condition.
