@@ -72,13 +72,120 @@ There are 2 APIs to query command: ThingIFAPI#listCommands and ThingIFAPI#getCom
 
 ### Trigger APIs
 
-#### 1. Command trigger APIs: ThingIFAPI#postCommandTrigger/patchCommandTrigger
+#### 1. Command trigger APIs: ThingIFAPI#postCommandTrigger/patchCommandTrigger 
 In command trigger, there are 2 parts must concern about trait, command and condition. 
 
 - Expected usages
  - both condition and command without trait. The target of command and condition of things can be same or different.
- - both condition and command using trait. The target of command and condition of things can be same or different.
- - condition and target of command are different things(cross thing command trigger), and one thing using trait and another thing not using trait.
+
+   ```
+  var actions = [{"turnPower": true}];
+  var commandTargetID = new ThingIF.TypedID(ThingIF.Types.Thing, "another thing to receive command");
+  var condition = new ThingIF.Condition(new ThingIF.Equals("power", "false"));
+  var statePredicate = new ThingIF.StatePredicate(condition, ThingIF.TriggersWhen.CONDITION_CHANGED);
+  var triggerCommandObject = new ThingIF.TriggerCommandObject(actions, commandTargetID);
+  var request = new ThingIF.PostCommandTriggerRequest(triggerCommandObject, statePredicate);
+  api.postCommandTrigger(request).then(function(trigger) {
+    // Do something
+  }).catch(function(err){
+    // Error handling
+  });
+   ```
+
+ - both condition and command using trait. The target of command and condition of things are same.
+   - Single trait
+
+     ```
+  var traitAlias = "BasicFeatureAlias";
+  var actions = [{traitAlias: [{"turnPower": true}]}];
+  var commandTargetID = new ThingIF.TypedID(ThingIF.Types.Thing, "another thing to receive command");
+  var condition = new ThingIF.Condition(new ThingIF.Equals("power", "false", traitAlias));
+  var statePredicate = new ThingIF.StatePredicate(condition, ThingIF.TriggersWhen.CONDITION_CHANGED);
+  var triggerCommandObject = new ThingIF.TriggerCommandObject(actions, commandTargetID);
+  var request = new ThingIF.PostCommandTriggerRequest(triggerCommandObject, statePredicate);
+  api.postCommandTrigger(request).then(function(trigger) {
+    // Do something
+  }).catch(function(err){
+    // Error handling
+  });
+     ```
+
+    - Multiple traits
+
+      ```
+  var basicAlias = "BasicFeatureAlias";
+  var humidityAlias = "HumidityAlias";
+  var humidityActions = {humidityAlias: [{"setHumidity": 30}]};
+  var clause1 = ThingIF.Equals("power", "true", basicAlias);
+  var clause2 = ThingIF.Range.greaterThan("humidity", 80, humidityAlias);
+  var condition = new ThingIF.Condition(new ThingIF.And(clause1, clause2));
+  var statePredicate = new ThingIF.StatePredicate(condition, ThingIF.TriggersWhen.CONDITION_TRUE);
+  var triggerCommandObject = new ThingIF.TriggerCommandObject(actions);
+  var request = new ThingIF.PostCommandTriggerRequest(triggerCommandObject, statePredicate);
+  api.postCommandTrigger(request).then(function(trigger) {
+    // Do something
+  }).catch(function(err){
+    // Error handling
+  });
+      ```
+
+ - both condition and command using trait. The target of command and condition of things are different(cross thing command trigger).
+   - Use same trait for the two things
+
+     ```
+  var traitAlias = "BasicFeatureAlias";
+  var actions = [{traitAlias: [{"turnPower": true}]}];
+  var commandTargetID = new ThingIF.TypedID(ThingIF.Types.Thing, "another thing to receive command");
+  var condition = new ThingIF.Condition(new ThingIF.Equals("power", "false", traitAlias));
+  var statePredicate = new ThingIF.StatePredicate(condition, ThingIF.TriggersWhen.CONDITION_CHANGED);
+  var triggerCommandObject = new ThingIF.TriggerCommandObject(actions, commandTargetID);
+  var request = new ThingIF.PostCommandTriggerRequest(triggerCommandObject, statePredicate);
+  api.postCommandTrigger(request).then(function(trigger) {
+    // Do something
+  }).catch(function(err){
+    // Error handling
+  });
+     ```
+
+    - Use different traits for the 2 things
+
+      ```
+  var commandHumidityAlias = "HumidityAlias";
+  var conditionBasicAlias = "BasicFeatureAlias";
+  var conditionHumidityAlias = "HumidityAlias2";
+
+  var actions = {commandHumidityAlias: [{"setHumidity": 30}]};
+  var clause1 = ThingIF.Equals("power", "true", conditionBasicAlias);
+  var clause2 = ThingIF.Range.greaterThan("humidity", 80, conditionHumidityAlias);
+  var condition = new ThingIF.Condition(new ThingIF.And(clause1, clause2));
+  var statePredicate = new ThingIF.StatePredicate(condition, ThingIF.TriggersWhen.CONDITION_TRUE);
+  var triggerCommandObject = new ThingIF.TriggerCommandObject(actions);
+  var request = new ThingIF.PostCommandTriggerRequest(triggerCommandObject, statePredicate);
+  api.postCommandTrigger(request).then(function(trigger) {
+    // Do something
+  }).catch(function(err){
+    // Error handling
+  });
+      ```
+ - condition and target of command are different things(cross thing command trigger), and one thing using trait and another thing not using trait. The following snippet is for non trait command and trait enabled condition(target thing of command is not using trait, and condition of thing is using trait). The opposite usage is similar, so it is not listed in this document. 
+
+   ```
+  var conditionBasicAlias = "BasicFeatureAlias";
+  var conditionHumidityAlias = "HumidityAlias2";
+
+  var actions = [{"setHumidity": 30}];
+  var clause1 = ThingIF.Equals("power", "true", conditionBasicAlias);
+  var clause2 = ThingIF.Range.greaterThan("humidity", 80, conditionHumidityAlias);
+  var condition = new ThingIF.Condition(new ThingIF.And(clause1, clause2));
+  var statePredicate = new ThingIF.StatePredicate(condition, ThingIF.TriggersWhen.CONDITION_TRUE);
+  var triggerCommandObject = new ThingIF.TriggerCommandObject(actions);
+  var request = new ThingIF.PostCommandTriggerRequest(triggerCommandObject, statePredicate);
+  api.postCommandTrigger(request).then(function(trigger) {
+    // Do something
+  }).catch(function(err){
+    // Error handling
+  });
+   ``` 
 
 - Unexpected usages
  - only command is invalid. The unexpected usages for this cases can refer to Command APIs
