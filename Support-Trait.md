@@ -140,7 +140,7 @@ Developer defined trait alias `BasicFeaturesAlias2` with trait `AirConditioner`,
 
 ```
 api.updateFirmwareVersion("v2").then(function(){
-  // Onboard the thing
+  // Do something
 }).catch(function(error) {
   // handle error
 })
@@ -257,3 +257,46 @@ var api.queryStates(timeRange, true, null, "BasicFeatureAlias", "v1").then(funct
   // handle the error
 });
 ```
+
+### Unexpected usage
+
+#### Mobile App has been updated but Thing App has not been updated.
+In this usage, developer already update mobile app to handle new firmware, when app recognised firmware version need to update, must update firmware version.
+
+```
+var traitAlias = "HumidityAlias";
+var actions = [{traitAlias: [{"setHumidity":50}]}];
+var request = new ThingIF.PostCommandRequest(actions);
+api.postNewCommand(request).then(function(command) {
+}).catch(function(err){
+   // Error handling
+   if (err.name == ThingIF.Errors.HttpError) {
+      if(err.body.errorCode == "COMMAND_TRAIT_VALIDATION") {
+        //when recognise need update firmware version, inform user to execute firmware update operation, then
+        api.updateFirmwareVersion("v2").then(function(){
+          // do something
+        }).catch(function(error) {
+          // handle error
+        })
+      }else{
+          // handle the error
+      }
+   } else {
+      // handle other error
+   }
+});
+```
+
+#### Mobile App has not been updated but Thing App has been updated.
+Developer need to update mobile app, not special snippets for this usage.
+
+#### Uses who hasn’t applied updates both for Mobile App and Thing App
+For this usage, if trait is introduced for this update, but both mobile app and thing app haven't apply the update. There will be not error. 
+
+#### Trigger defined before Trait has been introduced is fired.
+For this usage, user must check the trigger list for the status of trigger, so there is not special snippets for this usage. 
+
+#### Time Series Bucket is already used to store States.
+Before using trait, time series states storage is enabled when onboarding providing with dataGroupingInterval. However, you can not change after all. If using trait, the history thing states after introduced trait to thing, were stored by dataGroupingInterval of trait. These 2 dataGroupingInterval are coexisting. 
+
+ 
