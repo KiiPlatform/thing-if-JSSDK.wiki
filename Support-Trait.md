@@ -163,7 +163,7 @@ api.postNewCommand(request).then(function(command) {
 #### 10. Send trigger with new trait
 
 ```
-  var basicFeaturesAlias = "BasicFeatureAlias";
+  var basicFeaturesAlias = "BasicFeatureAlias2";
   var humidityAlias = "HumidityAlias";
   var humidityActions = {humidityAlias: [{"setHumidity": 50}]};
   var clause1 = new ThingIF.Equals("power", "true", basicFeaturesAlias);
@@ -178,4 +178,80 @@ api.postNewCommand(request).then(function(command) {
   }).catch(function(err){
     // Error handling
   });
+```
+
+#### 11. Query history non trait state 
+
+The history state is stored in different bucket with the bucket after using trait. So need to query state separately. 
+
+```
+var dateFrom // Date instance.
+var dateTo // Date instance.
+var timeRange = new ThingIF.TimeRange(dateFrom, dateTo);
+
+// ungrouped results
+var api.queryStates(timeRange, false).then(function(historyResults){
+  var historyStates = historyResults.getResults();
+  for(var i in historyStates) {
+    var state = historyStates[i];
+    // handle each state. 
+  }
+}).catch(function(err){
+  // handle the error
+});
+
+// grouped results
+
+var api.queryStates(timeRange, true).then(function(historyResults){
+  var groupedResults = historyResults.getResults();
+ 
+  for(var i in groupedResults) {
+    var groupedResult = groupedResults[i];
+    for (var j in groupedResult.results) {
+      // use groupedResult.rangeFrom or groupedResult.rangeTo
+      var state = groupedResult.results[j];
+      // handle the state
+    }
+  }
+}).catch(function(err){
+  // handle the error
+});
+```
+
+#### 12. Query history trait enabled states
+
+To query the thing state after using trait for this thing, need to provide alias( can provide firmware version additional). 
+
+```
+var dateFrom // Date instance.
+var dateTo // Date instance.
+var timeRange = new ThingIF.TimeRange(dateFrom, dateTo);
+
+// ungrouped results
+var api.queryStates(timeRange, false, null, "BasicFeatureAlias", "v1").then(function(historyResults){
+  var historyStates = historyResults.getResults();
+  for(var i in historyStates) {
+    var state = historyStates[i];
+    // handle each state. 
+  }
+}).catch(function(err){
+  // handle the error
+});
+
+// grouped results
+
+var api.queryStates(timeRange, true, null, "BasicFeatureAlias", "v1").then(function(historyResults){
+  var groupedResults = historyResults.getResults();
+ 
+  for(var i in groupedResults) {
+    var groupedResult = groupedResults[i];
+    for (var j in groupedResult.results) {
+      // use groupedResult.rangeFrom or groupedResult.rangeTo
+      var state = groupedResult.results[j];
+      // handle the state
+    }
+  }
+}).catch(function(err){
+  // handle the error
+});
 ```
