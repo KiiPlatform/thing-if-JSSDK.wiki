@@ -299,4 +299,112 @@ For this usage, user must check the trigger list for the status of trigger, so t
 #### Time Series Bucket is already used to store States.
 Before using trait, time series states storage is enabled when onboarding providing with dataGroupingInterval. However, you can not change after all. If using trait, the history thing states after introduced trait to thing, were stored by dataGroupingInterval of trait. These 2 dataGroupingInterval are coexisting. 
 
- 
+## Update Firmware Version
+
+### Expected usage
+refer [step 7](https://github.com/KiiPlatform/thing-if-JSSDK/wiki/Support-Trait#7-update-firmware-version-using-sdk) ~ step 12 of expected usage of Introduce Trait to existing service.
+
+### Unexpected usage
+
+#### New alias has same name but different trait is bound to it. Not handle in mobile app/SDK
+#### New alias has different name. Not handle in mobile app/SDK
+#### Adds new alias to released version. Not handle in mobile app/SDK
+
+## Deprecate existing capability
+
+### Expected usage
+
+#### 1. Remove `setPower` of trait `AirConditioner` in version 2
+
+```
+{
+      "dataGroupingInterval": "15_MINUTES",
+      "actions": [
+        {
+          "turnPower": {
+            "description": "Turn the power on/off",
+            "payloadSchema": {
+              "type": "boolean"
+            },
+            "removed": true
+          }
+        },
+        {
+          "setPresetTemperature": {
+            "description": "Configure the preset temperature",
+            "payloadSchema": {
+              "maximum": 40,
+              "type": "integer",
+              "minimum": 10
+            }
+          }
+        }
+      ],
+      "states": [
+        {
+          "currentTemperature": {
+            "description": "The current temperature of the room",
+            "payloadSchema": {
+              "maximum": 60,
+              "type": "integer",
+              "minimum": -20
+            }
+          }
+        }
+      ]
+}
+```
+#### 2. Define firmware version, trait alias
+
+Define firmware version `v3`. 
+Define trait alias `BasicFeaturesAlias` with firmware version `v3`, trait `AirConditioner`, and trait version `2`
+Define trait alias `HumidityAlias` with firmware version `v3`, trait `HumidityTrait`, and trait version `1`
+
+#### 3. Sed trigger
+
+```
+  var basicFeaturesAlias = "BasicFeatureAlias";
+  var humidityAlias = "HumidityAlias";
+  var humidityActions = {humidityAlias: [{"setHumidity": 50}]};
+  var clause = new ThingIF.Range.GreaterThan("currentHumidity", 70, humidityAlias);
+  var condition = new ThingIF.Condition(clause);
+  var statePredicate = new ThingIF.StatePredicate(condition, ThingIF.TriggersWhen.CONDITION_TRUE);
+  var triggerCommandObject = new ThingIF.TriggerCommandObject([humidityActions]);
+  var request = new ThingIF.PostCommandTriggerRequest(triggerCommandObject, statePredicate);
+  api.postCommandTrigger(request).then(function(trigger) {
+    // Do something
+  }).catch(function(err){
+    // Error handling
+  });
+```
+
+### Unexpected usage
+#### Version inconsistency: old Thing App. Not handle in SDK
+#### Version inconsistency: old Mobile App.
+Developer must update mobile app. 
+```
+var traitAlias = "BasicFeatuersAlias";
+var actions = [{traitAlias: [{"setPower":false}]}];
+var request = new ThingIF.PostCommandRequest(actions);
+api.postNewCommand(request).then(function(command) {
+}).catch(function(err){
+   // Error handling
+   if (err.name == ThingIF.Errors.HttpError) {
+      if(err.body.errorCode == "COMMAND_TRAIT_VALIDATION") {
+        //check whether is because the action removed, inform user to update mobile app, then
+        return;
+      }else{
+          // handle the error
+      }
+   } else {
+      // handle other error
+   }
+});
+```
+#### Existing Trigger
+When command triggered by existing trigger, and this command has the removed action. The error should only bee noticed by end user. So not handle in mobile app/SDK
+
+## Use External Trait
+
+### Expected usage
+Step like `Introduce Trait to existing service`
