@@ -146,9 +146,7 @@ api.updateFirmwareVersion("v2").then(function(){
 })
 ```
 
-#### 8. onboard thing
-
-#### 9. send command with new trait
+#### 8. send command with new trait
 
 ```
 // already finished to onboard
@@ -162,7 +160,7 @@ api.postNewCommand(request).then(function(command) {
 });
 ```
 
-#### 10. Send trigger with new trait
+#### 9. Send trigger with new trait
 
 ```
   var basicFeaturesAlias = "BasicFeatureAlias2";
@@ -182,7 +180,7 @@ api.postNewCommand(request).then(function(command) {
   });
 ```
 
-#### 11. Query history non trait state 
+#### 10. Query history non trait state 
 
 The history state is stored in different bucket with the bucket after using trait, so need to query state separately. 
 
@@ -220,7 +218,7 @@ var api.queryStates(timeRange, true).then(function(historyResults){
 });
 ```
 
-#### 12. Query history trait enabled states
+#### 11. Query history trait enabled states
 
 To query the thing state after using trait for this thing, need to provide alias( can provide firmware version additional). 
 
@@ -288,7 +286,27 @@ api.postNewCommand(request).then(function(command) {
 ```
 
 #### Mobile App has not been updated but Thing App has been updated.
-Developer need to update mobile app, not special snippets for this usage.
+Developer need to update mobile app.
+
+```
+var traitAlias = "HumidityAlias";
+var actions = [{traitAlias: [{"setHumidity":50}]}];
+var request = new ThingIF.PostCommandRequest(actions);
+api.postNewCommand(request).then(function(command) {
+}).catch(function(err){
+   // Error handling
+   if (err.name == ThingIF.Errors.HttpError) {
+      if(err.body.errorCode == "COMMAND_TRAIT_VALIDATION") {
+        // if error contains the target firmware version, should inform end-user to update mobile app, then
+        return
+      }else{
+          // handle the error
+      }
+   } else {
+      // handle other error
+   }
+});
+```
 
 #### Uses who hasn’t applied updates both for Mobile App and Thing App
 For this usage, if trait is introduced for this update, but both mobile app and thing app haven't apply the update. There will be not error. 
@@ -306,9 +324,12 @@ refer [step 7](https://github.com/KiiPlatform/thing-if-JSSDK/wiki/Support-Trait#
 
 ### Unexpected usage
 
-#### New alias has same name but different trait is bound to it. Not handle in mobile app/SDK
-#### New alias has different name. Not handle in mobile app/SDK
-#### Adds new alias to released version. Not handle in mobile app/SDK
+#### New alias has same name but different trait is bound to it. 
+Not handle in mobile app/SDK
+#### New alias has different name. 
+Not handle in mobile app/SDK
+#### Adds new alias to released version. 
+Not handle in mobile app/SDK
 
 ## Deprecate existing capability
 
@@ -379,9 +400,10 @@ Define trait alias `HumidityAlias` with firmware version `v3`, trait `HumidityTr
 ```
 
 ### Unexpected usage
-#### Version inconsistency: old Thing App. Not handle in SDK
+#### Version inconsistency: old Thing App. 
+Not handle in SDK
 #### Version inconsistency: old Mobile App.
-Developer must update mobile app. 
+Inform end user to update the mobile app by checking error.
 ```
 var traitAlias = "BasicFeatuersAlias";
 var actions = [{traitAlias: [{"setPower":false}]}];
