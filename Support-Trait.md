@@ -5,6 +5,7 @@ This document lists the snippets for the use cases of trait support.
 
 ### Expected usage
 
+#### 1. Define thing type, firmware version, trait, trait version and trait alias
 Developer defined thing type `MyAirConditioner`, and firmware verson `v1`. 
 Then defined trait `AirConditioner` and trait version `1`, with actions and states 
 
@@ -46,6 +47,7 @@ Then defined trait `AirConditioner` and trait version `1`, with actions and stat
 }
 ```
 
+#### 2. Update thing type and firmware version for thing
 Then defined a trait alias 'BasicFeaturesAlias' with thing type `MyAirConditioner`, firmware version `v1`, trait `AirConditioner` and trait version `1`. 
 
 For the first time, app needs to update thing type and firmware version to use trait.
@@ -61,6 +63,9 @@ api.updateThing("MyAirConditioner").then(function(){
 })
 ```
 
+#### 3. Onboarding
+
+#### 4. Send command
 After onboarding, mobile app can send command to the thing with trait.
 
 ```
@@ -72,6 +77,105 @@ api.postNewCommand(request).then(function(command) {
    // Do something
 }).catch(function(err){
    // Error handling
-  });
+});
 ```
 
+#### 5. Send Trigger
+After onboarding, mobile app can create trigger
+
+```
+  var traitAlias = "BasicFeatureAlias";
+  var actions = [{traitAlias: [{"turnPower": true}]}];
+  var condition = new ThingIF.Condition(new ThingIF.Equals("power", "false", traitAlias));
+  var statePredicate = new ThingIF.StatePredicate(condition, ThingIF.TriggersWhen.CONDITION_CHANGED);
+  var triggerCommandObject = new ThingIF.TriggerCommandObject(actions);
+  var request = new ThingIF.PostCommandTriggerRequest(triggerCommandObject, statePredicate);
+  api.postCommandTrigger(request).then(function(trigger) {
+    // Do something
+  }).catch(function(err){
+    // Error handling
+  });
+```
+#### 6. Update firmware version, and add trait, trait version, and trait alias
+When new feature introduced, developer update the firmware version(`v2`), define new trait, trait version and trait alias for the thing type `MyAirCondition`. 
+
+Developer add new trait `HumidityTrait` and trait version `1`
+
+```
+{
+      "dataGroupingInterval": "1_MINUTES",
+      "actions": [
+        {
+          "setHumidity": {
+            "description": "Set the humidity of room",
+            "payloadSchema": {
+              "type": "integer"
+            }
+          }
+        }
+      ],
+      "states": [
+        {
+          "currentHumidity": {
+            "description": "The current humidity of the room",
+            "payloadSchema": {
+              "maximum": 0,
+              "type": "integer",
+              "minimum": 100
+            }
+          }
+        }
+      ]
+}
+```
+
+Developer defined trait alias `HumidityAlias` with trait `HumidityTrait`, trait version `1` for firmware version `v2`
+
+Developer defined trait alias `BasicFeaturesAlias2` with trait `AirConditioner`, trait version `1` for firmware version `v2`
+
+
+#### 7. Update firmware version using SDK
+
+```
+api.updateFirmwareVersion("v2").then(function(){
+  // Onboard the thing
+}).catch(function(error) {
+  // handle error
+})
+```
+
+#### 8. onboard thing
+
+#### 9. send command with new trait
+
+```
+// already finished to onboard
+var traitAlias = "HumidityAlias";
+var actions = [{traitAlias: [{"setHumidity":50}]}];
+var request = new ThingIF.PostCommandRequest(actions);
+api.postNewCommand(request).then(function(command) {
+   // Do something
+}).catch(function(err){
+   // Error handling
+});
+```
+
+#### 10. Send trigger with new trait
+
+```
+  var basicFeaturesAlias = "BasicFeatureAlias";
+  var humidityAlias = "HumidityAlias";
+  var humidityActions = {humidityAlias: [{"setHumidity": 50}]};
+  var clause1 = new ThingIF.Equals("power", "true", basicFeaturesAlias);
+  var clause2 = new ThingIF.Range.GreaterThan("currentHumidity", 70, humidityAlias);
+  var and = new ThingIF.And(clause1, clause2);
+  var condition = new ThingIF.Condition(and);
+  var statePredicate = new ThingIF.StatePredicate(condition, ThingIF.TriggersWhen.CONDITION_TRUE);
+  var triggerCommandObject = new ThingIF.TriggerCommandObject([humidityActions]);
+  var request = new ThingIF.PostCommandTriggerRequest(triggerCommandObject, statePredicate);
+  api.postCommandTrigger(request).then(function(trigger) {
+    // Do something
+  }).catch(function(err){
+    // Error handling
+  });
+```
