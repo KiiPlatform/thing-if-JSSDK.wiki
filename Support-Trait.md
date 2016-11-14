@@ -7,7 +7,8 @@ This document lists the snippets for the use cases of trait support.
 
 #### 1. Define thing type, firmware version, trait, trait version and trait alias
 Developer defined thing type `MyAirConditioner`, and firmware verson `v1`. 
-Then defined trait `AirConditioner` and trait version `1`, with actions and states 
+
+Then defined trait `AirConditioner` and trait version `1`, with the following actions and states 
 
 ```
 {
@@ -47,8 +48,11 @@ Then defined trait `AirConditioner` and trait version `1`, with actions and stat
 }
 ```
 
-#### 2. Update thing type and firmware version for thing
 Then defined a trait alias 'BasicFeaturesAlias' with thing type `MyAirConditioner`, firmware version `v1`, trait `AirConditioner` and trait version `1`. 
+
+#### 2. Onboarding
+
+#### 3. Update thing type and firmware version for thing
 
 For the first time, app needs to update thing type and firmware version to use trait.
 
@@ -57,16 +61,14 @@ For the first time, app needs to update thing type and firmware version to use t
 api.updateThing("MyAirConditioner").then(function(){
   return api.updateFirmwareVersion("v1");
 }).then(function(){
-  // Onboard the thing
+  // following operations 
 }).catch(function(error) {
   // handle error
 })
 ```
 
-#### 3. Onboarding
-
 #### 4. Send command
-After onboarding, mobile app can send command to the thing with trait.
+Mobile app can send command to the thing with trait.
 
 ```
 // already finished to onboard
@@ -81,7 +83,7 @@ api.postNewCommand(request).then(function(command) {
 ```
 
 #### 5. Send Trigger
-After onboarding, mobile app can create trigger
+Mobile app can create trigger
 
 ```
   var traitAlias = "BasicFeatureAlias";
@@ -182,7 +184,7 @@ api.postNewCommand(request).then(function(command) {
 
 #### 11. Query history non trait state 
 
-The history state is stored in different bucket with the bucket after using trait. So need to query state separately. 
+The history state is stored in different bucket with the bucket after using trait, so need to query state separately. 
 
 ```
 var dateFrom // Date instance.
