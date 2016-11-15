@@ -304,7 +304,7 @@ var api.queryStates(timeRange, true, aggregation, "BasicFeatureAlias").then(func
 });
 ```
 #### 1.1.15 Combine grouped results
-Combine grouped results of step 13 and step 14 to get all history state of temperatures.
+Combine grouped results of step 13 and step 14 to get all average temperature every 5 minutes.
 
 ### 1.2 Unexpected usage
 
