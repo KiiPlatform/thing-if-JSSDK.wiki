@@ -322,12 +322,7 @@ api.postNewCommand(request).then(function(command) {
    // Error handling
    if (err.name == ThingIF.Errors.HttpError) {
       if(err.body.errorCode == "COMMAND_TRAIT_VALIDATION") {
-        //when recognise need update firmware version, inform user to execute firmware update operation, then
-        api.updateFirmwareVersion("v2").then(function(){
-          // do something
-        }).catch(function(error) {
-          // handle error
-        })
+        //when recognise need update firmware version, inform user to execute firmware update operation
       }else{
           // handle the error
       }
@@ -349,8 +344,7 @@ api.postNewCommand(request).then(function(command) {
    // Error handling
    if (err.name == ThingIF.Errors.HttpError) {
       if(err.body.errorCode == "COMMAND_TRAIT_VALIDATION") {
-        // if error contains the target firmware version, should inform end-user to update mobile app, then
-        return
+        // if error contains the target firmware version, and the target firmware version number is greater than current firmware version, should inform end-user to update mobile app
       }else{
           // handle the error
       }
