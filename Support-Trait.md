@@ -24,7 +24,9 @@ This system developed without trait in version 1. In this version, mobile app ca
 
 Since trait can provide better way to describe capability of thing, and can validate the actions and state in server. This system started to use trait in version 2.
 
-This system add new feature to enable users to set humidity of the room through this air conditioner. Action `setPresetHumidity` and state `currentHumidity` were added. In mobile app, 
+This system add new feature to enable users to set humidity of the room through this air conditioner in version 3. Action `setPresetHumidity` and state `currentHumidity` were added.
+
+For some season the system disabled the action `turnPower`, the user needs to turn on/off power manually. So in version 4, action `turnPower` and state `power` are removed.
 
 # Use cases
 
@@ -390,14 +392,14 @@ Not handle in mobile app/SDK
 Not handle in mobile app/SDK
 
 ## 3 Deprecate existing capability
-
+Like version 4 in example system. 
 ### 3.1 Expected usage
 
-#### 3.1.1 Remove `setPower` of trait `AirConditioner` in version 2
+#### 3.1.1 Remove `turnPower` of trait `AirConditioner` in version 2
 
 ```
 {
-      "dataGroupingInterval": "15_MINUTES",
+      "dataGroupingInterval": "5_MINUTES",
       "actions": [
         {
           "turnPower": {
@@ -435,9 +437,9 @@ Not handle in mobile app/SDK
 ```
 #### 3.1.2 Define firmware version, trait alias
 
-Define firmware version `v3`. 
-Define trait alias `BasicFeaturesAlias` with firmware version `v3`, trait `AirConditioner`, and trait version `2`
-Define trait alias `HumidityAlias` with firmware version `v3`, trait `HumidityTrait`, and trait version `1`
+Define firmware version `v4`. 
+Define trait alias `BasicFeaturesAlias` with firmware version `v4`, trait `AirConditioner`, and trait version `2`
+Define trait alias `HumidityAlias` with firmware version `v4`, trait `HumidityTrait`, and trait version `1`
 
 #### 3.1.3 Create trigger
 
@@ -464,7 +466,7 @@ Not handle in SDK
 Inform end user to update the mobile app by checking error.
 ```
 var traitAlias = "BasicFeatuersAlias";
-var actions = [{traitAlias: [{"setPower":false}]}];
+var actions = [{traitAlias: [{"turnPower":false}]}];
 var request = new ThingIF.PostCommandRequest(actions);
 api.postNewCommand(request).then(function(command) {
 }).catch(function(err){
