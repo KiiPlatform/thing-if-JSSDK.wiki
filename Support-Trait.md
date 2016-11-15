@@ -116,8 +116,8 @@ Mobile app can create trigger
 
 ```
   var traitAlias = "BasicFeatureAlias";
-  var actions = [{traitAlias: [{"turnPower": true}]}];
-  var condition = new ThingIF.Condition(new ThingIF.Equals("power", "false", traitAlias));
+  var actions = [{traitAlias: [{"setPresetTemperature": 25}]}];
+  var condition = new ThingIF.Condition(new ThingIF.GreaterThan("currentTemperature", 30, traitAlias));
   var statePredicate = new ThingIF.StatePredicate(condition, ThingIF.TriggersWhen.CONDITION_CHANGED);
   var triggerCommandObject = new ThingIF.TriggerCommandObject(actions);
   var request = new ThingIF.PostCommandTriggerRequest(triggerCommandObject, statePredicate);
@@ -219,9 +219,9 @@ Mobile app tracks all history state of temperature, which were introduced from v
 var dateFrom // Date instance.
 var dateTo // Date instance.
 var timeRange = new ThingIF.TimeRange(dateFrom, dateTo);
-
+var request = new ThingIF.QueryStateRequest(timeRange);
 // ungrouped results
-var api.queryStates(timeRange, false).then(function(historyResults){
+var api.queryStates(request).then(function(historyResults){
   var historyStates = historyResults.getResults();
 }).catch(function(err){
   // handle the error
@@ -237,9 +237,10 @@ To query the thing state after using trait for air conditioner, need to provide 
 var dateFrom // Date instance.
 var dateTo // Date instance.
 var timeRange = new ThingIF.TimeRange(dateFrom, dateTo);
+var request = new ThingIF.QueryStateRequest(timeRange, null, null, "BasicFeatureAlias");
 
 // ungrouped results
-var api.queryStates(timeRange, false, null, "BasicFeatureAlias").then(function(historyResults){
+var api.queryStates(request).then(function(historyResults){
   var historyStates = historyResults.getResults();
 
 }).catch(function(err){
@@ -258,9 +259,9 @@ var dateFrom // Date instance.
 var dateTo // Date instance.
 var timeRange = new ThingIF.TimeRange(dateFrom, dateTo);
 var aggregation = new ThingIF.Aggregation(ThingIF.AggregationType.MEAN, "average", "currentTemperature", "integer");
-
+var request = new ThingIF.QueryStateRequest(timeRange, true, aggregation)
 // grouped results
-var api.queryStates(timeRange, true, aggregation).then(function(historyResults){
+var api.queryStates(request).then(function(historyResults){
   var groupedResults = historyResults.getResults();
  
   for(var i in groupedResults) {
@@ -285,10 +286,11 @@ var dateFrom // Date instance.
 var dateTo // Date instance.
 var timeRange = new ThingIF.TimeRange(dateFrom, dateTo);
 var aggregation = new ThingIF.Aggregation(ThingIF.AggregationType.MEAN, "average", "currentTemperature", "integer");
+var request = new ThingIF.QueryStateRequest(timeRange, true, aggregation, "BasicFeatureAlias")
 
 // grouped results
 
-var api.queryStates(timeRange, true, aggregation, "BasicFeatureAlias").then(function(historyResults){
+var api.queryStates(request).then(function(historyResults){
   var groupedResults = historyResults.getResults();
  
   for(var i in groupedResults) {
