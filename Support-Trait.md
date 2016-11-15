@@ -31,7 +31,7 @@ For some season the system disabled the action `turnPower`, the user needs to tu
 # Use cases
 
 ## 1 Introduce Trait to existing service
-For the system is not using trait for thing, it falls into this use case when start to use trait, like version 2 of air conditioner system. 
+For the system was not using trait for thing and starting to use trait in new version, it falls into this use case. Like version 2 of air conditioner system. 
 
 ### 1.1 Expected usage
 In this section list the exception steps to this use case. 
@@ -99,7 +99,6 @@ api.updateThingType("MyAirConditioner").then(function(){
 ```
 
 #### 1.1.4 Send command
-Mobile app can send command to the thing with trait.
 
 ```
 // already finished to onboard
@@ -114,7 +113,6 @@ api.postNewCommand(request).then(function(command) {
 ```
 
 #### 1.1.5 Create Trigger
-Mobile app can create trigger
 
 ```
   var traitAlias = "BasicFeatureAlias";
@@ -129,11 +127,11 @@ Mobile app can create trigger
     // Error handling
   });
 ```
-#### 1.1.6 Update firmware version, and add trait, trait version, and trait alias
+#### 1.1.6 Update firmware version, and define trait, trait version, and trait alias
 
-It is normal to introduce new features to existing system. Developer must update both mobile app and thing app. In the example, when the air conditioner system is updated to version 3, a new feature introduced to allow user control the humidity of the room through the air conditioner.
+It is normal to introduce new features to existing system. Developer must update both mobile app and thing app. In the example system, when the air conditioner system is updated to version 3, a new feature introduced to allow user control the humidity of the room through the air conditioner.
 
-Developer update the firmware version(`v3`), define new trait, trait version and trait alias for the thing type `MyAirCondition`. 
+Developer updates the firmware version(`v3`), define new trait, trait version and trait alias for the thing type `MyAirCondition`. 
 
 To make humidity controlling capability reusability, developer add new trait `HumidityController` and trait version `1`
 
