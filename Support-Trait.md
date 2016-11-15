@@ -2,23 +2,23 @@ Trait is introduced from version 1.0.0.
 This document lists usages of SDK for supporting trait based on use cases. An example system is used to better understand. 
 
 # Example System
-The example used in this documentation is an air conditioner system under the home environment. A mobile app of this system enables end user to send command to air conditioner to change the environment data of the room(like temperature, humidity, and etc.) and managing trigger, which can trigger command based on the state of air conditioner(for example, to keep temperature of the room to 27 degree, need a trigger can trigger a command to change temperature 27 degree, when temperature of room is greater than that value sensing by the air conditioner). A thing app of this system is running on the air conditioner device waiting for the command or updating its sates (temperature/humidity) periodically. 
+The example used in this documentation is an air conditioner system under the home environment. A mobile app of this system enables end user to send command to air conditioner to change the environment data of the room(like temperature, humidity, and etc.) and managing trigger, which can trigger command based on the state of air conditioner(for example, to keep temperature of the room to 27 degree, need a trigger can trigger a command to change temperature 27 degree, when temperature of room is greater than that value sensing by the air conditioner).  A thing app of this system is running on the air conditioner device waiting for the command or updating its sates (temperature/humidity) periodically. 
 
-This system developed without trait in version 1. In this version, mobile app can send action `turnPower` and/or `setPresetTemperature` to air conditioner. The state of air conditioner has `power`, and `currentTemperature`. 
+This system developed without trait in version 1. In this version, mobile app can send action `turnPower` and/or `setPresetTemperature` to air conditioner. The state of air conditioner has `power`, and `currentTemperature`. The mobile retrieves history states of temperature and show it in graph based simply on the modified date or average temperate for every five minutes. 
 
-Since trait can provide better way to describe capability of thing, and can validate the actions and state in server. This system started to use trait in version 2. 
+Since trait can provide better way to describe capability of thing, and can validate the actions and state in server. This system started to use trait in version 2.
 
-This app add new feature to enable users to set humidity of the room through this air conditioner. Action `setPresetHumidity` and state `currentHumidity` were added. 
+This system add new feature to enable users to set humidity of the room through this air conditioner. Action `setPresetHumidity` and state `currentHumidity` were added. In mobile app, 
 
 # Use cases
 
-## Introduce Trait to existing service
+## 1 Introduce Trait to existing service
 For the system is not using trait for thing, it falls into this use case when start to use trait, like version 2 of air conditioner system. 
 
-### Expected usage
+### 1.1 Expected usage
 In this section list the exception steps to this use case. 
 
-#### 1. Define thing type, firmware version, trait, trait version and trait alias
+#### 1.1.1 Define thing type, firmware version, trait, trait version and trait alias
 Developer defined thing type `MyAirConditioner`, and firmware version `v2`(to explicit the version 2 of the system). 
 
 Then defined trait `AirConditioner` and trait version `1`, with the following actions and states 
@@ -63,9 +63,9 @@ Then defined trait `AirConditioner` and trait version `1`, with the following ac
 
 Then defined a trait alias 'BasicFeaturesAlias' with thing type `MyAirConditioner`, firmware version `v2`, trait `AirConditioner` and trait version `1`. 
 
-#### 2. Onboarding
+#### 1.1.2 Onboarding
 
-#### 3. Update thing type and firmware version for thing
+#### 1.1.3 Update thing type and firmware version for thing
 
 For the first time, app needs to update thing type and firmware version to use trait.
 
@@ -80,7 +80,7 @@ api.updateThingType("MyAirConditioner").then(function(){
 })
 ```
 
-#### 4. Send command
+#### 1.1.4 Send command
 Mobile app can send command to the thing with trait.
 
 ```
@@ -95,7 +95,7 @@ api.postNewCommand(request).then(function(command) {
 });
 ```
 
-#### 5. Create Trigger
+#### 1.1.5 Create Trigger
 Mobile app can create trigger
 
 ```
@@ -111,7 +111,7 @@ Mobile app can create trigger
     // Error handling
   });
 ```
-#### 6. Update firmware version, and add trait, trait version, and trait alias
+#### 1.1.6 Update firmware version, and add trait, trait version, and trait alias
 
 It is normal to introduce new features to existing system. Developer must update both mobile app and thing app. In the example, when the air conditioner system is updated to version 3, a new feature introduced to allow user control the humidity of the room through the air conditioner.
 
@@ -152,7 +152,7 @@ Developer defined trait alias `HumidityAlias` with trait `HumidityController`, t
 Developer defined trait alias `BasicFeaturesAlias` with trait `AirConditioner`, trait version `1` for firmware version `v3`
 
 
-#### 7. Update firmware version using SDK
+#### 1.1.7 Update firmware version using SDK
 
 ```
 api.updateFirmwareVersion("v3").then(function(){
@@ -162,7 +162,7 @@ api.updateFirmwareVersion("v3").then(function(){
 })
 ```
 
-#### 8. send command with new trait
+#### 1.1.8 send command with new trait
 
 ```
 // already finished to onboard
@@ -176,7 +176,7 @@ api.postNewCommand(request).then(function(command) {
 });
 ```
 
-#### 9. Create trigger with new trait
+#### 1.1.9 Create trigger with new trait
 
 ```
   var basicFeaturesAlias = "BasicFeatureAlias";
@@ -196,9 +196,8 @@ api.postNewCommand(request).then(function(command) {
   });
 ```
 
-#### 10. Query history non trait state 
-
-The history state is stored in different bucket with the bucket after using trait, so need to query state separately. 
+#### 1.1.10 Query history non trait and ungrouped state 
+Mobile app tracks all history state of temperature, which were introduced from version 1. It needs to get the history states before using trait separately, since the history state is stored in different bucket with the bucket after using trait. 
 
 ```
 var dateFrom // Date instance.
@@ -234,9 +233,9 @@ var api.queryStates(timeRange, true).then(function(historyResults){
 });
 ```
 
-#### 11. Query history trait enabled states
+#### 1.1.11 Query history trait enabled and ungrouped states
 
-To query the thing state after using trait for this thing, need to provide alias( can provide firmware version additional). 
+To query the thing state after using trait for this thing, need to provide alias. 
 
 ```
 var dateFrom // Date instance.
@@ -244,7 +243,7 @@ var dateTo // Date instance.
 var timeRange = new ThingIF.TimeRange(dateFrom, dateTo);
 
 // ungrouped results
-var api.queryStates(timeRange, false, null, "BasicFeatureAlias", "v1").then(function(historyResults){
+var api.queryStates(timeRange, false, null, "BasicFeatureAlias").then(function(historyResults){
   var historyStates = historyResults.getResults();
   for(var i in historyStates) {
     var state = historyStates[i];
@@ -271,10 +270,68 @@ var api.queryStates(timeRange, true, null, "BasicFeatureAlias", "v1").then(funct
   // handle the error
 });
 ```
+#### 1.1.12 Combine ungrouped results
+Combine ungrouped results of step 10 and step 11 to get all history state of temperatures.
 
-### Unexpected usage
+#### 1.1.13 Query history non trait and grouped state 
+To make graph of average temperature for every 5 minute. Mobile app must query grouped history state and provide aggregation method. It still need to separately call queryState method to get history state before used trait. 
 
-#### Mobile App has been updated but Thing App has not been updated.
+```
+var dateFrom // Date instance.
+var dateTo // Date instance.
+var timeRange = new ThingIF.TimeRange(dateFrom, dateTo);
+var aggregation = new ThingIF.Aggregation(ThingIF.AggregationType.MEAN, "average", "currentTemperature", "integer");
+// grouped results
+
+var api.queryStates(timeRange, true, aggregation).then(function(historyResults){
+  var groupedResults = historyResults.getResults();
+ 
+  for(var i in groupedResults) {
+    var groupedResult = groupedResults[i];
+    for (var j in groupedResult.results) {
+      // use groupedResult.rangeFrom or groupedResult.rangeTo
+      var state = groupedResult.results[j];
+      // handle the state
+    }
+  }
+}).catch(function(err){
+  // handle the error
+});
+```
+
+#### 1.1.14 Query history trait enabled and grouped states
+
+To query the thing state after using trait for this thing, need to provide alias. 
+
+```
+var dateFrom // Date instance.
+var dateTo // Date instance.
+var timeRange = new ThingIF.TimeRange(dateFrom, dateTo);
+var aggregation = new ThingIF.Aggregation(ThingIF.AggregationType.MEAN, "average", "currentTemperature", "integer");
+
+// grouped results
+
+var api.queryStates(timeRange, true, aggregation, "BasicFeatureAlias").then(function(historyResults){
+  var groupedResults = historyResults.getResults();
+ 
+  for(var i in groupedResults) {
+    var groupedResult = groupedResults[i];
+    for (var j in groupedResult.results) {
+      // use groupedResult.rangeFrom or groupedResult.rangeTo
+      var state = groupedResult.results[j];
+      // handle the state
+    }
+  }
+}).catch(function(err){
+  // handle the error
+});
+```
+#### 1.1.15 Combine grouped results
+Combine grouped results of step 13 and step 14 to get all history state of temperatures.
+
+### 1.2 Unexpected usage
+
+#### 1.2.1 Mobile App has been updated but Thing App has not been updated.
 In this usage, developer already update mobile app to handle new firmware, when app recognised firmware version need to update, must update firmware version.
 
 ```
@@ -301,7 +358,7 @@ api.postNewCommand(request).then(function(command) {
 });
 ```
 
-#### Mobile App has not been updated but Thing App has been updated.
+#### 1.2.2 Mobile App has not been updated but Thing App has been updated.
 Developer need to update mobile app.
 
 ```
@@ -324,34 +381,34 @@ api.postNewCommand(request).then(function(command) {
 });
 ```
 
-#### Uses who hasn’t applied updates both for Mobile App and Thing App
+#### 1.2.3 Uses who hasn’t applied updates both for Mobile App and Thing App
 For this usage, if trait is introduced for this update, but both mobile app and thing app haven't apply the update. There will be not error. 
 
-#### Trigger defined before Trait has been introduced is fired.
+#### 1.2.4 Trigger defined before Trait has been introduced is fired.
 For this usage, user must check the trigger list for the status of trigger, so there is not special snippets for this usage. 
 
-#### Time Series Bucket is already used to store States.
+#### 1.2.5 Time Series Bucket is already used to store States.
 Before using trait, time series states storage is enabled when onboarding providing with dataGroupingInterval. However, you can not change after all. If using trait, the history thing states after introduced trait to thing, were stored by dataGroupingInterval of trait. These 2 dataGroupingInterval are coexisting. 
 
-## Update Firmware Version
+## 2 Update Firmware Version
 
-### Expected usage
+### 2.1 Expected usage
 refer [step 7](https://github.com/KiiPlatform/thing-if-JSSDK/wiki/Support-Trait#7-update-firmware-version-using-sdk) ~ step 12 of expected usage of Introduce Trait to existing service.
 
-### Unexpected usage
+### 2.2 Unexpected usage
 
-#### New alias has same name but different trait is bound to it. 
+#### 2.2.1 New alias has same name but different trait is bound to it. 
 Not handle in mobile app/SDK
-#### New alias has different name. 
+#### 2.2.2 New alias has different name. 
 Not handle in mobile app/SDK
-#### Adds new alias to released version. 
+#### 2.2.3 Adds new alias to released version. 
 Not handle in mobile app/SDK
 
-## Deprecate existing capability
+## 3 Deprecate existing capability
 
-### Expected usage
+### 3.1 Expected usage
 
-#### 1. Remove `setPower` of trait `AirConditioner` in version 2
+#### 3.1.1 Remove `setPower` of trait `AirConditioner` in version 2
 
 ```
 {
@@ -391,13 +448,13 @@ Not handle in mobile app/SDK
       ]
 }
 ```
-#### 2. Define firmware version, trait alias
+#### 3.1.2 Define firmware version, trait alias
 
 Define firmware version `v3`. 
 Define trait alias `BasicFeaturesAlias` with firmware version `v3`, trait `AirConditioner`, and trait version `2`
 Define trait alias `HumidityAlias` with firmware version `v3`, trait `HumidityTrait`, and trait version `1`
 
-#### 3. Sed trigger
+#### 3.1.3 Create trigger
 
 ```
   var basicFeaturesAlias = "BasicFeatureAlias";
@@ -415,10 +472,10 @@ Define trait alias `HumidityAlias` with firmware version `v3`, trait `HumidityTr
   });
 ```
 
-### Unexpected usage
-#### Version inconsistency: old Thing App. 
+### 3.2 Unexpected usage
+#### 3.2.1 Version inconsistency: old Thing App. 
 Not handle in SDK
-#### Version inconsistency: old Mobile App.
+#### 3.2.2 Version inconsistency: old Mobile App.
 Inform end user to update the mobile app by checking error.
 ```
 var traitAlias = "BasicFeatuersAlias";
@@ -439,10 +496,10 @@ api.postNewCommand(request).then(function(command) {
    }
 });
 ```
-#### Existing Trigger
+#### 3.2.3 Existing Trigger
 When command triggered by existing trigger, and this command has the removed action. The error should only bee noticed by end user. So not handle in mobile app/SDK
 
-## Use External Trait
+## 4 Use External Trait
 
-### Expected usage
+### 4.1 Expected usage
 Step like `Introduce Trait to existing service`
