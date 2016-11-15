@@ -1,6 +1,21 @@
 Trait is introduced from version 1.0.0. 
 This document lists usages of SDK for supporting trait based on use cases. An example system is used to better understand. 
 
+# Table of Contents
+
+  * [Example System](example-system)
+  * [Use Cases](use-cases)
+    * [1 Introduce trait to existing service](#1-introduce-trait-to-existing-service)
+      * [1.1 Expected Usage](#11-expected-usage)
+      * [1.2 Unexpected Usage](#12-unexpected-usage)
+    * [2 Update Firmware Version](#2-update-firmware-version)
+      * [2.1 Expected Usage](#21-expected-usage)
+      * [2.2 Unexpected Usage](#22-unexpected-usage)
+    * [3 Deprecate existing capability](#3-deprecate-existing-capability)
+      * [3.1 Expected Usage](#31-expected-usage)
+      * [3.2 Unexpected Usage](#32-unexpected-usage)
+    * [4 Use External Trait](#4-use-external-trait)
+      * [4.1 Expected Usage](#41-expected-usage)
 # Example System
 The example used in this documentation is an air conditioner system under the home environment. A mobile app of this system enables end user to send command to air conditioner to change the environment data of the room(like temperature, humidity, and etc.) and managing trigger, which can trigger command based on the state of air conditioner(for example, to keep temperature of the room to 27 degree, need a trigger can trigger a command to change temperature 27 degree, when temperature of room is greater than that value sensing by the air conditioner).  A thing app of this system is running on the air conditioner device waiting for the command or updating its sates (temperature/humidity) periodically. 
 
