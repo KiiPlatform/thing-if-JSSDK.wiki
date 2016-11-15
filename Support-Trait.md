@@ -41,7 +41,7 @@ Then defined trait `AirConditioner` and trait version `1`, with the following ac
 
 ```
 {
-      "dataGroupingInterval": "15_MINUTES",
+      "dataGroupingInterval": "5_MINUTES",
       "actions": [
         {
           "turnPower": {
@@ -213,7 +213,7 @@ api.postNewCommand(request).then(function(command) {
 ```
 
 #### 1.1.10 Query history non trait and ungrouped state 
-Mobile app tracks all history state of temperature, which were introduced from version 1. It needs to get the history states before using trait separately, since the history state is stored in different bucket with the bucket after using trait. 
+Mobile app tracks all history state of temperature, which were introduced from version 1. It needs to get the history states of temperature before using trait separately, since the history state is stored in different time series bucket with the one after using trait. 
 
 ```
 var dateFrom // Date instance.
@@ -223,35 +223,15 @@ var timeRange = new ThingIF.TimeRange(dateFrom, dateTo);
 // ungrouped results
 var api.queryStates(timeRange, false).then(function(historyResults){
   var historyStates = historyResults.getResults();
-  for(var i in historyStates) {
-    var state = historyStates[i];
-    // handle each state. 
-  }
 }).catch(function(err){
   // handle the error
 });
 
-// grouped results
-
-var api.queryStates(timeRange, true).then(function(historyResults){
-  var groupedResults = historyResults.getResults();
- 
-  for(var i in groupedResults) {
-    var groupedResult = groupedResults[i];
-    for (var j in groupedResult.results) {
-      // use groupedResult.rangeFrom or groupedResult.rangeTo
-      var state = groupedResult.results[j];
-      // handle the state
-    }
-  }
-}).catch(function(err){
-  // handle the error
-});
 ```
 
 #### 1.1.11 Query history trait enabled and ungrouped states
 
-To query the thing state after using trait for this thing, need to provide alias. 
+To query the thing state after using trait for air conditioner, need to provide alias. 
 
 ```
 var dateFrom // Date instance.
@@ -261,30 +241,11 @@ var timeRange = new ThingIF.TimeRange(dateFrom, dateTo);
 // ungrouped results
 var api.queryStates(timeRange, false, null, "BasicFeatureAlias").then(function(historyResults){
   var historyStates = historyResults.getResults();
-  for(var i in historyStates) {
-    var state = historyStates[i];
-    // handle each state. 
-  }
+
 }).catch(function(err){
   // handle the error
 });
 
-// grouped results
-
-var api.queryStates(timeRange, true, null, "BasicFeatureAlias", "v1").then(function(historyResults){
-  var groupedResults = historyResults.getResults();
- 
-  for(var i in groupedResults) {
-    var groupedResult = groupedResults[i];
-    for (var j in groupedResult.results) {
-      // use groupedResult.rangeFrom or groupedResult.rangeTo
-      var state = groupedResult.results[j];
-      // handle the state
-    }
-  }
-}).catch(function(err){
-  // handle the error
-});
 ```
 #### 1.1.12 Combine ungrouped results
 Combine ungrouped results of step 10 and step 11 to get all history state of temperatures.
@@ -297,8 +258,8 @@ var dateFrom // Date instance.
 var dateTo // Date instance.
 var timeRange = new ThingIF.TimeRange(dateFrom, dateTo);
 var aggregation = new ThingIF.Aggregation(ThingIF.AggregationType.MEAN, "average", "currentTemperature", "integer");
-// grouped results
 
+// grouped results
 var api.queryStates(timeRange, true, aggregation).then(function(historyResults){
   var groupedResults = historyResults.getResults();
  
