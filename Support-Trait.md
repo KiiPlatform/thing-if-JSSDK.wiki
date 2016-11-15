@@ -16,6 +16,7 @@ This document lists usages of SDK for supporting trait based on use cases. An ex
       * [3.2 Unexpected Usage](#32-unexpected-usage)
     * [4 Use External Trait](#4-use-external-trait)
       * [4.1 Expected Usage](#41-expected-usage)
+  * [Error for the APIs](#error-for-the-apis)
 
 # Example System
 The example used in this documentation is an air conditioner system under the home environment. A mobile app of this system enables end user to send command to air conditioner to change the environment data of the room(like temperature, humidity, and etc.) and managing trigger, which can trigger command based on the state of air conditioner(for example, to keep temperature of the room to 27 degree, need a trigger can trigger a command to change temperature 27 degree, when temperature of room is greater than that value sensing by the air conditioner).  A thing app of this system is running on the air conditioner device waiting for the command or updating its sates (temperature/humidity) periodically. 
@@ -492,11 +493,17 @@ When command triggered by existing trigger, and this command has the removed act
 Step like `Introduce Trait to existing service`
 
 # Error for the APIs
+
 ## ThingIFAPI#postNewCommand
 - 
 ## ThingIFAPI#postCommandTrigger
+
 ## ThingIFAPI#patchCommandTrigger
+
 ## ThingIFAPI#postServercodeTrigger
+
 ## ThingIFAPI#patchServercodeTrigger
+
 ## ThingIFAPI#updateFirmwareVersion
+
 ## ThingIFAPI#updateThingType
