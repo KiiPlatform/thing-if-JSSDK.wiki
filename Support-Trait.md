@@ -3,8 +3,8 @@ This document lists usages of SDK for supporting trait based on use cases. An ex
 
 # Table of Contents
 
-  * [Example System](example-system)
-  * [Use Cases](use-cases)
+  * [Example System](#example-system)
+  * [Use Cases](#use-cases)
     * [1 Introduce trait to existing service](#1-introduce-trait-to-existing-service)
       * [1.1 Expected Usage](#11-expected-usage)
       * [1.2 Unexpected Usage](#12-unexpected-usage)
