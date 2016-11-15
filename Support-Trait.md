@@ -358,7 +358,19 @@ api.postNewCommand(request).then(function(command) {
 For this usage, if trait is introduced for this update, but both mobile app and thing app haven't apply the update. There will be not error. 
 
 #### 1.2.4 Trigger defined before Trait has been introduced is fired.
-For this usage, user must check the trigger list for the status of trigger, so there is not special snippets for this usage. 
+For this usage, when user is checking the trigger list for the status of trigger, should inform user the disabled ones. 
+
+```
+api.listTriggers().then(function(queryResult){
+   var triggers = queryResult.results;
+   for(var i in triggers) {
+     var trigger = triggers[i];
+     if(trigger.disabled){
+        //Show the disabled trigger to user
+     }
+   }
+})
+```
 
 #### 1.2.5 Time Series Bucket is already used to store States.
 Before using trait, time series states storage is enabled when onboarding providing with dataGroupingInterval. However, you can not change after all. If using trait, the history thing states after introduced trait to thing, were stored by dataGroupingInterval of trait. These 2 dataGroupingInterval are coexisting. 
