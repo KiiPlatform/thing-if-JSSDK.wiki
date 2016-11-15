@@ -495,7 +495,7 @@ Step like `Introduce Trait to existing service`
 # Error for the APIs
 
 ## ThingIFAPI#postNewCommand
-- 
+
 ## ThingIFAPI#postCommandTrigger
 
 ## ThingIFAPI#patchCommandTrigger
