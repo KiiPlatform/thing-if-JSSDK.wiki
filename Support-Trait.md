@@ -490,3 +490,13 @@ When command triggered by existing trigger, and this command has the removed act
 
 ### 4.1 Expected usage
 Step like `Introduce Trait to existing service`
+
+# Error for the APIs
+## ThingIFAPI#postNewCommand
+- 
+## ThingIFAPI#postCommandTrigger
+## ThingIFAPI#patchCommandTrigger
+## ThingIFAPI#postServercodeTrigger
+## ThingIFAPI#patchServercodeTrigger
+## ThingIFAPI#updateFirmwareVersion
+## ThingIFAPI#updateThingType
