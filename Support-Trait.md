@@ -1,20 +1,25 @@
 Trait is introduced from version 1.0.0. 
-This document lists the snippets for the use cases of trait support. 
+This document lists usages of SDK for supporting trait based on use cases. An example system is used to better understand. 
 
-## Example System
-The example used in this documentation is an air conditioner system. Mobile app enable end user to send command or managing trigger. Thing app is running on the air conditioner device waiting for the command or updating its status periodically. 
+# Example System
+The example used in this documentation is an air conditioner system under the home environment. A mobile app of this system enables end user to send command to air conditioner to change the environment data of the room(like temperature, humidity, and etc.) and managing trigger, which can trigger command based on the state of air conditioner(for example, to keep temperature of the room to 27 degree, need a trigger can trigger a command to change temperature 27 degree, when temperature of room is greater than that value sensing by the air conditioner). A thing app of this system is running on the air conditioner device waiting for the command or updating its sates (temperature/humidity) periodically. 
 
-This system developed without trait in version 1. In this version, mobile app can send action `setPower` and/or `setPresetTemperature` to air conditioner. The state of air conditioner has `power`, and `currentTemperature`. 
+This system developed without trait in version 1. In this version, mobile app can send action `turnPower` and/or `setPresetTemperature` to air conditioner. The state of air conditioner has `power`, and `currentTemperature`. 
 
 Since trait can provide better way to describe capability of thing, and can validate the actions and state in server. This system started to use trait in version 2. 
 
 This app add new feature to enable users to set humidity of the room through this air conditioner. Action `setPresetHumidity` and state `currentHumidity` were added. 
-## Introduce Trait to existing service.
+
+# Use cases
+
+## Introduce Trait to existing service
+For the system is not using trait for thing, it falls into this use case when start to use trait, like version 2 of air conditioner system. 
 
 ### Expected usage
+In this section list the exception steps to this use case. 
 
 #### 1. Define thing type, firmware version, trait, trait version and trait alias
-Developer defined thing type `MyAirConditioner`, and firmware verson `v1`. 
+Developer defined thing type `MyAirConditioner`, and firmware version `v2`(to explicit the version 2 of the system). 
 
 Then defined trait `AirConditioner` and trait version `1`, with the following actions and states 
 
@@ -56,7 +61,7 @@ Then defined trait `AirConditioner` and trait version `1`, with the following ac
 }
 ```
 
-Then defined a trait alias 'BasicFeaturesAlias' with thing type `MyAirConditioner`, firmware version `v1`, trait `AirConditioner` and trait version `1`. 
+Then defined a trait alias 'BasicFeaturesAlias' with thing type `MyAirConditioner`, firmware version `v2`, trait `AirConditioner` and trait version `1`. 
 
 #### 2. Onboarding
 
@@ -66,7 +71,7 @@ For the first time, app needs to update thing type and firmware version to use t
 
 ```
 
-api.updateThing("MyAirConditioner").then(function(){
+api.updateThingType("MyAirConditioner").then(function(){
   return api.updateFirmwareVersion("v1");
 }).then(function(){
   // following operations 
@@ -90,7 +95,7 @@ api.postNewCommand(request).then(function(command) {
 });
 ```
 
-#### 5. Send Trigger
+#### 5. Create Trigger
 Mobile app can create trigger
 
 ```
@@ -107,16 +112,19 @@ Mobile app can create trigger
   });
 ```
 #### 6. Update firmware version, and add trait, trait version, and trait alias
-When new feature introduced, developer update the firmware version(`v2`), define new trait, trait version and trait alias for the thing type `MyAirCondition`. 
 
-Developer add new trait `HumidityTrait` and trait version `1`
+It is normal to introduce new features to existing system. Developer must update both mobile app and thing app. In the example, when the air conditioner system is updated to version 3, a new feature introduced to allow user control the humidity of the room through the air conditioner.
+
+Developer update the firmware version(`v3`), define new trait, trait version and trait alias for the thing type `MyAirCondition`. 
+
+To make humidity controlling capability reusability, developer add new trait `HumidityController` and trait version `1`
 
 ```
 {
       "dataGroupingInterval": "1_MINUTES",
       "actions": [
         {
-          "setHumidity": {
+          "setPresetHumidity": {
             "description": "Set the humidity of room",
             "payloadSchema": {
               "type": "integer"
@@ -139,15 +147,15 @@ Developer add new trait `HumidityTrait` and trait version `1`
 }
 ```
 
-Developer defined trait alias `HumidityAlias` with trait `HumidityTrait`, trait version `1` for firmware version `v2`
+Developer defined trait alias `HumidityAlias` with trait `HumidityController`, trait version `1` for firmware version `v3`
 
-Developer defined trait alias `BasicFeaturesAlias2` with trait `AirConditioner`, trait version `1` for firmware version `v2`
+Developer defined trait alias `BasicFeaturesAlias` with trait `AirConditioner`, trait version `1` for firmware version `v3`
 
 
 #### 7. Update firmware version using SDK
 
 ```
-api.updateFirmwareVersion("v2").then(function(){
+api.updateFirmwareVersion("v3").then(function(){
   // Do something
 }).catch(function(error) {
   // handle error
@@ -159,7 +167,7 @@ api.updateFirmwareVersion("v2").then(function(){
 ```
 // already finished to onboard
 var traitAlias = "HumidityAlias";
-var actions = [{traitAlias: [{"setHumidity":50}]}];
+var actions = [{traitAlias: [{"setPresetHumidity":50}]}];
 var request = new ThingIF.PostCommandRequest(actions);
 api.postNewCommand(request).then(function(command) {
    // Do something
@@ -168,12 +176,12 @@ api.postNewCommand(request).then(function(command) {
 });
 ```
 
-#### 9. Send trigger with new trait
+#### 9. Create trigger with new trait
 
 ```
-  var basicFeaturesAlias = "BasicFeatureAlias2";
+  var basicFeaturesAlias = "BasicFeatureAlias";
   var humidityAlias = "HumidityAlias";
-  var humidityActions = {humidityAlias: [{"setHumidity": 50}]};
+  var humidityActions = {humidityAlias: [{"setPresetHumidity": 50}]};
   var clause1 = new ThingIF.Equals("power", "true", basicFeaturesAlias);
   var clause2 = new ThingIF.Range.GreaterThan("currentHumidity", 70, humidityAlias);
   var and = new ThingIF.And(clause1, clause2);
