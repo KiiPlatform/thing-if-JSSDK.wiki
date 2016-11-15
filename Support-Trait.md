@@ -20,13 +20,13 @@ This document lists usages of SDK for supporting trait based on use cases. An ex
 # Example System
 The example used in this documentation is an air conditioner system under the home environment. A mobile app of this system enables end user to send command to air conditioner to change the environment data of the room(like temperature, humidity, and etc.) and managing trigger, which can trigger command based on the state of air conditioner(for example, to keep temperature of the room to 27 degree, need a trigger can trigger a command to change temperature 27 degree, when temperature of room is greater than that value sensing by the air conditioner).  A thing app of this system is running on the air conditioner device waiting for the command or updating its sates (temperature/humidity) periodically. 
 
-This system developed without trait in version 1. In this version, mobile app can send action `turnPower` and/or `setPresetTemperature` to air conditioner. The state of air conditioner has `power`, and `currentTemperature`. The mobile retrieves history states of temperature and show it in graph based simply on the modified date or average temperate for every five minutes. 
+This system was developed without using trait in version 1. In this version, mobile app can send command `turnPower` and/or `setPresetTemperature` to air conditioner. The state of air conditioner has `power`, and `currentTemperature`. The mobile retrieves history states of temperature and show it in graph based simply on the modified date or average temperate every five minutes. 
 
 Since trait can provide better way to describe capability of thing, and can validate the actions and state in server. This system started to use trait in version 2.
 
-This system add new feature to enable users to set humidity of the room through this air conditioner in version 3. Action `setPresetHumidity` and state `currentHumidity` were added.
+This system added new feature to enable users to set humidity of the room through this air conditioner in version 3. Action `setPresetHumidity` and state `currentHumidity` were added.
 
-For some season the system disabled the action `turnPower`, the user needs to turn on/off power manually. So in version 4, action `turnPower` and state `power` are removed.
+For some season the system disabled the action `turnPower`, the user needs to turn on/off power manually in version 4. Action `turnPower` and state `power` were removed in this version.
 
 # Use cases
 
@@ -378,18 +378,20 @@ api.listTriggers().then(function(queryResult){
 Before using trait, time series states storage is enabled when onboarding providing with dataGroupingInterval. However, you can not change after all. If using trait, the history thing states after introduced trait to thing, were stored by dataGroupingInterval of trait. These 2 dataGroupingInterval are coexisting. 
 
 ## 2 Update Firmware Version
+This use case happens when system updates to new version. 
 
+For example, in air condition system version 3. It needs to update firmware version in mobile app/thing app once in the first launch after downloaded the new version of apps.
 ### 2.1 Expected usage
-refer [step 7](https://github.com/KiiPlatform/thing-if-JSSDK/wiki/Support-Trait#7-update-firmware-version-using-sdk) ~ step 12 of expected usage of Introduce Trait to existing service.
+refer [step 7](#117-update-firmware-version-using-sdk) ~ [step 12](#1115-combine-grouped-results) of expected usage of Introduce Trait to existing service.
 
 ### 2.2 Unexpected usage
 
 #### 2.2.1 New alias has same name but different trait is bound to it. 
-Not handle in mobile app/SDK
+Since the definition of trait alias done by developer through REST API or in developer portal, it is out of control of mobile app/SDK
 #### 2.2.2 New alias has different name. 
-Not handle in mobile app/SDK
+Since the definition of trait alias done by developer through REST API or in developer portal, it is out of control of mobile app/SDK
 #### 2.2.3 Adds new alias to released version. 
-Not handle in mobile app/SDK
+Since the definition of trait alias done by developer through REST API or in developer portal, it is out of control of mobile app/SDK
 
 ## 3 Deprecate existing capability
 Like version 4 in example system. 
