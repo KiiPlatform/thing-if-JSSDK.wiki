@@ -1,6 +1,14 @@
 Trait is introduced from version 1.0.0. 
 This document lists the snippets for the use cases of trait support. 
 
+## Example System
+The example used in this documentation is an air conditioner system. Mobile app enable end user to send command or managing trigger. Thing app is running on the air conditioner device waiting for the command or updating its status periodically. 
+
+This system developed without trait in version 1. In this version, mobile app can send action `setPower` and/or `setPresetTemperature` to air conditioner. The state of air conditioner has `power`, and `currentTemperature`. 
+
+Since trait can provide better way to describe capability of thing, and can validate the actions and state in server. This system started to use trait in version 2. 
+
+This app add new feature to enable users to set humidity of the room through this air conditioner. Action `setPresetHumidity` and state `currentHumidity` were added. 
 ## Introduce Trait to existing service.
 
 ### Expected usage
