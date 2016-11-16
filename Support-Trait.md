@@ -16,7 +16,6 @@ This document lists usages of SDK for supporting trait based on use cases. An ex
       * [3.2 Unexpected Usage](#32-unexpected-usage)
     * [4 Use External Trait](#4-use-external-trait)
       * [4.1 Expected Usage](#41-expected-usage)
-  * [Error for the APIs](#error-for-the-apis)
 
 # Example System
 The example used in this documentation is an air conditioner system under the home environment. A mobile app of this system enables end user to send command to change the environment data of the room(like temperature, humidity, and etc.) and managing trigger, which can trigger command based on the state of air conditioner(for example, to keep temperature of the room to 27 degree, need a trigger can trigger a command to change temperature 27 degree, when temperature of room is greater than that value sensing by the air conditioner).  A thing app of this system is running on the air conditioner can directly connect to kii server and is waiting for the command or updating its sates (temperature/humidity) periodically. 
@@ -80,7 +79,7 @@ Then defined trait `AirConditioner` and trait version `1`, with the following ac
 }
 ```
 
-Then defined a trait alias 'BasicFeaturesAlias' with thing type `MyAirConditioner`, firmware version `v2`, trait `AirConditioner` and trait version `1`. 
+Then defined a trait alias `BasicFeaturesAlias` with thing type `MyAirConditioner`, firmware version `v2`, trait `AirConditioner` and trait version `1`. 
 
 #### 1.1.2 Onboarding
 
@@ -89,7 +88,6 @@ Then defined a trait alias 'BasicFeaturesAlias' with thing type `MyAirConditione
 For the first time, app needs to update thing type and firmware version to use trait.
 
 ```
-
 api.updateThingType("MyAirConditioner").then(function(){
   return api.updateFirmwareVersion("v1");
 }).then(function(){
@@ -311,8 +309,10 @@ Combine grouped results of step 13 and step 14 to get all average temperature ev
 
 ### 1.2 Unexpected usage
 
-#### 1.2.1 Mobile App has been updated but Thing App has not been updated.
-In this usage, developer already update mobile app to handle new firmware, when app recognised firmware version need to update, must update firmware version.
+
+#### 1.2.1 Mobile App has been updated but not update firmware version for thing.
+
+In this usage, developer already update mobile app to handle new firmware version. However the firmware version of the thing is not update yet(neither in mobile app nor thing app).
 
 ```
 var traitAlias = "HumidityAlias";
@@ -323,7 +323,7 @@ api.postNewCommand(request).then(function(command) {
    // Error handling
    if (err.name == ThingIF.Errors.HttpError) {
       if(err.body.errorCode == "COMMAND_TRAIT_VALIDATION") {
-        //when recognise need update firmware version, inform user to execute firmware update operation
+        // if error contains the target firmware version, and the target firmware version number is same as current firmware version(cached in mobile app). when recognised need update firmware version, inform user to execute firmware update operation
       }else{
           // handle the error
       }
@@ -333,7 +333,7 @@ api.postNewCommand(request).then(function(command) {
 });
 ```
 
-#### 1.2.2 Mobile App has not been updated but Thing App has been updated.
+#### 1.2.2 Mobile App has not been updated.
 Developer need to update mobile app.
 
 ```
@@ -491,19 +491,3 @@ When command triggered by existing trigger, and this command has the removed act
 
 ### 4.1 Expected usage
 Step like `Introduce Trait to existing service`
-
-# Error for the APIs
-
-## ThingIFAPI#postNewCommand
-
-## ThingIFAPI#postCommandTrigger
-
-## ThingIFAPI#patchCommandTrigger
-
-## ThingIFAPI#postServercodeTrigger
-
-## ThingIFAPI#patchServercodeTrigger
-
-## ThingIFAPI#updateFirmwareVersion
-
-## ThingIFAPI#updateThingType
