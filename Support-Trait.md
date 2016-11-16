@@ -171,9 +171,10 @@ var api.queryStates(request1).then(function(historyResults){
 #### 1.1.8 Query all grouped history states to draw other graphs
 Aggregation method(MAX, MIN, COUNT, MEAN, SUM) can be applied to grouped history state results for drawing statistics graph.
 - draw graph to show average graph
-In example system, mobile app draw graph to show average temperature in every 5 minutes. Also need to combine states of version 1 with new version's. 
 
-```
+  In example system, mobile app draw graph to show average temperature in every 5 minutes. Also need to combine states of version 1 with new version's. 
+
+  ```
 var dateFrom // Date instance 
 var dateTo // Date instance
 var timeRange = new ThingIF.TimeRange(dateFrom, dateTo);
@@ -192,43 +193,76 @@ var api.queryStates(request1).then(function(historyResults){
 }).catch(function(err){
   // handle the error
 });
-```
+  ```
 - draw graph to show max value of state graph
-In example system, mobile app draw graph to show max temperature in every 5 minutes. Also need to combine states of version 1 with new version's.
-Snippets similar to average graph, so not listed here.
+
+  In example system, mobile app draw graph to show max temperature in every 5 minutes. Also need to combine states of version 1 with new version's. Snippets similar to average graph, so not listed here.
+
 - draw graph to show min value of state graph
-In example system, mobile app draw graph to show min temperature in every 5 minutes. Also need to combine states of version 1 with new version's.
-Snippets similar to average graph, so not listed here.
+
+  In example system, mobile app draw graph to show min temperature in every 5 minutes. Also need to combine states of version 1 with new version's. Snippets similar to average graph, so not listed here.
+
 - draw graph to show count of state graph
-In example system, COUNT aggregation is not used. For the system may need to use this aggregation, the snippet is similar to average graph.
+
+  In example system, COUNT aggregation is not used. For the system may need to use this aggregation, the snippet is similar to average graph.
+
 - draw graph to show sum of value of states graph
-In example system, SUM aggregation is not used. For the system may need to use this aggregation, the snippet is similar to average graph.
+
+  In example system, SUM aggregation is not used. For the system may need to use this aggregation, the snippet is similar to average graph.
 
 ### 1.2 Unexpected usage
 
+#### 1.2.1 Mobile App not updated, firmware version of thing updated(by thing app).
+The mobile app was not updated, still in version 1(non trait system). And thing app was already updated to version 2 and firmware version of the thing was already updated by thing app. 
 
-#### 1.2.1 Mobile App has been updated but not update firmware version for thing.
+- send command from mobile app
 
-In this usage, developer already update mobile app to handle new firmware version. However the firmware version of the thing is not update yet(neither in mobile app nor thing app).
+  Command sent from mobile app was without trait alias. 
 
-```
-var traitAlias = "HumidityAlias";
-var actions = [{traitAlias: [{"setHumidity":50}]}];
+  ```
+var actions = [{"setPresetTemperature": 27}];
 var request = new ThingIF.PostCommandRequest(actions);
 api.postNewCommand(request).then(function(command) {
 }).catch(function(err){
    // Error handling
    if (err.name == ThingIF.Errors.HttpError) {
       if(err.body.errorCode == "COMMAND_TRAIT_VALIDATION") {
-        // if error contains the target firmware version, and the target firmware version number is same as current firmware version(cached in mobile app). when recognised need update firmware version, inform user to execute firmware update operation
+        // if error contains the target firmware version, and the target firmware version number is greater than current firmware version(assumed hard coded in mobile app). Must inform user to update mobile app
       }else{
-          // handle the error
+          // handle the other error
       }
    } else {
       // handle other error
    }
 });
-```
+  ```
+
+- send command trigger from mobile app
+
+  Command and condition in trigger were without trait.
+
+  ```
+var actions = [{"setPresetTemperature": 27}];
+var clause = new ThingIF.Clause.GreaterThan("currentTemperature": 27);
+var condition = new ThingIF.Condition(clause);
+var statePredicate = new ThingIF.StatePredicate(condition, ThingIF.TriggersWhen.CONDITION_CHANGED);
+var triggerCommandObject = new ThingIF.TriggerCommandObject(actions, commandTargetID);
+var request = new ThingIF.PostCommandTriggerRequest(triggerCommandObject, statePredicate);
+api.postCommandTrigger(request).then(function(trigger) {
+   // should not be here
+}).catch(function(err){
+   // Error handling
+   if (err.name == ThingIF.Errors.HttpError) {
+      if(err.body.errorCode == "COMMAND_TRAIT_VALIDATION") {
+        // if error contains the target firmware version, and the target firmware version number is greater than current firmware version(assume hard coded in mobile app). Inform user to execute firmware update operation
+      }else{
+          // handle other error
+      }
+   } else {
+      // handle other error
+   }
+});
+  ```
 
 #### 1.2.2 Mobile App has not been updated.
 Developer need to update mobile app.
