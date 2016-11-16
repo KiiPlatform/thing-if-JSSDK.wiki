@@ -20,12 +20,16 @@ This document lists usages of SDK for supporting trait based on use cases. An ex
 # Example System
 The example used in this documentation is an air conditioner system under the home environment. A mobile app of this system enables end user to send command to change the environment data of the room(like temperature, humidity, and etc.) and managing trigger, which can trigger command based on the state of air conditioner(for example, to keep temperature of the room to 27 degree, need a trigger can trigger a command to change temperature 27 degree, when temperature of room is greater than that value sensing by the air conditioner).  A thing app of this system is running on the air conditioner can directly connect to kii server and is waiting for the command or updating its sates (temperature/humidity) periodically. 
 
-This system was developed without using trait in version 1. In this version, mobile app can send command `turnPower` and/or `setPresetTemperature` to air conditioner. The state of air conditioner has `power`, and `currentTemperature`. The mobile retrieves history states of temperature and show it in graph based simply on the modified date or average temperate every five minutes. 
+## Version 1: Non-trait base
+This system was developed without using trait in version 1. In this version, mobile app can send command `turnPower` and/or `setPresetTemperature` to air conditioner. The state of air conditioner has `power`, and `currentTemperature`. The mobile retrieves history states of temperature and show it in different graphs: most detailed graph; average temperature of every five minutes graph; max temperature of every five minutes graph; min temperature of every five minutes graph. 
 
+## Version 2: Introduce trait
 Since trait can provide better way to describe capability of thing, and can validate the actions and state in server. This system started to use trait in version 2.
 
+## Version 3: Add capability
 This system added new feature to enable users to set humidity of the room through this air conditioner in version 3. Action `setPresetHumidity` and state `currentHumidity` were added.
 
+## Version 4: Remove capability
 For some season the system disabled the action `turnPower`, the user needs to turn on/off power manually in version 4. Action `turnPower` and state `power` were removed in this version.
 
 # Use cases
@@ -79,17 +83,31 @@ Then defined trait `AirConditioner` and trait version `1`, with the following ac
 }
 ```
 
-Then defined a trait alias `BasicFeaturesAlias` with thing type `MyAirConditioner`, firmware version `v2`, trait `AirConditioner` and trait version `1`. 
+Then defined a trait alias `AirConditionerAlias` with thing type `MyAirConditioner`, firmware version `v2`, trait `AirConditioner` and trait version `1`. 
 
 #### 1.1.2 Onboarding
+The thingType and firmwareVersion past to onboarding function, only affect the new thing. For the thing which were onboarded once in old system, can not change thingType and firmwareVersion during onboarding. 
+```
+var owner = new ThingIF.TypedID(ThingIF.Types.User, "your user id");
+var app = new ThingIF.App("your appID", "your app key", ThingIF.Site.US);
+var api = new ThingIF.ThingIFAPI(owner, "your user's access token", app);
+var vendorThingID = "your thing's vendor thing ID";
+var password = "your thing's password";
+var request = new ThingIF.OnboardWithVendorThingIDRequest(vendorThingID, password, owner, "MyAirConditioner", null, "v2");
+api.onboardWithVendorThingID(request).then(function(result){
+  // handle the result
+}).catch(function(err){
+  // handle the err
+})
+```
 
 #### 1.1.3 Update thing type and firmware version for thing
 
-For the first time, app needs to update thing type and firmware version to use trait.
+For the things which were onboarded once in old system, need to involve this step to update its thingType and firmwareVersion to start using trait. This step is not needed for new thing, which was already onboarded with new thingType and firmwareVersion. 
 
 ```
 api.updateThingType("MyAirConditioner").then(function(){
-  return api.updateFirmwareVersion("v1");
+  return api.updateFirmwareVersion("v2");
 }).then(function(){
   // following operations 
 }).catch(function(error) {
@@ -101,7 +119,7 @@ api.updateThingType("MyAirConditioner").then(function(){
 
 ```
 // already finished to onboard
-var traitAlias = "BasicFeatureAlias";
+var traitAlias = "AirConditionerAlias";
 var actions = [{traitAlias: [{"turnPower": true}]}];
 var request = new ThingIF.PostCommandRequest(actions);
 api.postNewCommand(request).then(function(command) {
@@ -114,7 +132,7 @@ api.postNewCommand(request).then(function(command) {
 #### 1.1.5 Create Trigger
 
 ```
-  var traitAlias = "BasicFeatureAlias";
+  var traitAlias = "AirConditionerAlias";
   var actions = [{traitAlias: [{"setPresetTemperature": 25}]}];
   var condition = new ThingIF.Condition(new ThingIF.GreaterThan("currentTemperature", 30, traitAlias));
   var statePredicate = new ThingIF.StatePredicate(condition, ThingIF.TriggersWhen.CONDITION_CHANGED);
@@ -126,186 +144,65 @@ api.postNewCommand(request).then(function(command) {
     // Error handling
   });
 ```
-#### 1.1.6 Update firmware version, and define trait, trait version, and trait alias
 
-It is normal to introduce new features to existing system. Developer must update both mobile app and thing app. In the example system, when the air conditioner system is updated to version 3, a new feature introduced to allow user control the humidity of the room through the air conditioner.
-
-Developer updates the firmware version(`v3`), define new trait, trait version and trait alias for the thing type `MyAirCondition`. 
-
-To make humidity controlling capability reusability, developer add new trait `HumidityController` and trait version `1`
+#### 1.1.7 Query all ungrouped history state to draw most detailed graph
+In version 1, there were a lot of history state stored in server, so also need to combine these datas with the ones in new version. Since in server, the history state is stored in different time series bucket with the ones after using trait, need to call query history state separately. 
 
 ```
-{
-      "dataGroupingInterval": "1_MINUTES",
-      "actions": [
-        {
-          "setPresetHumidity": {
-            "description": "Set the humidity of room",
-            "payloadSchema": {
-              "type": "integer"
-            }
-          }
-        }
-      ],
-      "states": [
-        {
-          "currentHumidity": {
-            "description": "The current humidity of the room",
-            "payloadSchema": {
-              "maximum": 0,
-              "type": "integer",
-              "minimum": 100
-            }
-          }
-        }
-      ]
-}
-```
-
-Developer defined trait alias `HumidityAlias` with trait `HumidityController`, trait version `1` for firmware version `v3`
-
-Developer defined trait alias `BasicFeaturesAlias` with trait `AirConditioner`, trait version `1` for firmware version `v3`
-
-
-#### 1.1.7 Update firmware version using SDK
-
-```
-api.updateFirmwareVersion("v3").then(function(){
-  // Do something
-}).catch(function(error) {
-  // handle error
-})
-```
-
-#### 1.1.8 send command with new trait
-
-```
-// already finished to onboard
-var traitAlias = "HumidityAlias";
-var actions = [{traitAlias: [{"setPresetHumidity":50}]}];
-var request = new ThingIF.PostCommandRequest(actions);
-api.postNewCommand(request).then(function(command) {
-   // Do something
-}).catch(function(err){
-   // Error handling
-});
-```
-
-#### 1.1.9 Create trigger with new trait
-
-```
-  var basicFeaturesAlias = "BasicFeatureAlias";
-  var humidityAlias = "HumidityAlias";
-  var humidityActions = {humidityAlias: [{"setPresetHumidity": 50}]};
-  var clause1 = new ThingIF.Equals("power", "true", basicFeaturesAlias);
-  var clause2 = new ThingIF.Range.GreaterThan("currentHumidity", 70, humidityAlias);
-  var and = new ThingIF.And(clause1, clause2);
-  var condition = new ThingIF.Condition(and);
-  var statePredicate = new ThingIF.StatePredicate(condition, ThingIF.TriggersWhen.CONDITION_TRUE);
-  var triggerCommandObject = new ThingIF.TriggerCommandObject([humidityActions]);
-  var request = new ThingIF.PostCommandTriggerRequest(triggerCommandObject, statePredicate);
-  api.postCommandTrigger(request).then(function(trigger) {
-    // Do something
-  }).catch(function(err){
-    // Error handling
-  });
-```
-
-#### 1.1.10 Query history non trait and ungrouped state 
-Mobile app tracks all history state of temperature, which were introduced from version 1. It needs to get the history states of temperature before using trait separately, since the history state is stored in different time series bucket with the one after using trait. 
-
-```
-var dateFrom // Date instance.
-var dateTo // Date instance.
+var dateFrom // Date instance 
+var dateTo // Date instance
 var timeRange = new ThingIF.TimeRange(dateFrom, dateTo);
-var request = new ThingIF.QueryStateRequest(timeRange);
-// ungrouped results
-var api.queryStates(request).then(function(historyResults){
-  var historyStates = historyResults.getResults();
+var request1 = new ThingIF.QueryStateRequest(timeRange);
+var request2 = new ThingIF.QueryStateRequest(timeRange, null, null, "AirConditionerAlias")
+var historyStatesV1 = null;
+
+// query history state of version 1
+var api.queryStates(request1).then(function(historyResults){
+  historyStatesV1 = historyResults.getResults();
+  // query history state of version 2
+  return api.queryStates(request2);
+}).then(function(historyResultsV2){ // history state of version 2
+   // combine historyResultsV2 with historyStatesV1
 }).catch(function(err){
   // handle the error
 });
-
 ```
 
-#### 1.1.11 Query history trait enabled and ungrouped states
-
-To query the thing state after using trait for air conditioner, need to provide alias. 
-
-```
-var dateFrom // Date instance.
-var dateTo // Date instance.
-var timeRange = new ThingIF.TimeRange(dateFrom, dateTo);
-var request = new ThingIF.QueryStateRequest(timeRange, null, null, "BasicFeatureAlias");
-
-// ungrouped results
-var api.queryStates(request).then(function(historyResults){
-  var historyStates = historyResults.getResults();
-
-}).catch(function(err){
-  // handle the error
-});
+#### 1.1.8 Query all grouped history states to draw other graphs
+Aggregation method(MAX, MIN, COUNT, MEAN, SUM) can be applied to grouped history state results for drawing statistics graph.
+- draw graph to show average graph
+In example system, mobile app draw graph to show average temperature in every 5 minutes. Also need to combine states of version 1 with new version's. 
 
 ```
-#### 1.1.12 Combine ungrouped results
-Combine ungrouped results of step 10 and step 11 to get all history state of temperatures.
-
-#### 1.1.13 Query history non trait and grouped state 
-To make graph of average temperature for every 5 minute. Mobile app must query grouped history state and provide aggregation method. It still need to separately call queryState method to get history state before used trait. 
-
-```
-var dateFrom // Date instance.
-var dateTo // Date instance.
+var dateFrom // Date instance 
+var dateTo // Date instance
 var timeRange = new ThingIF.TimeRange(dateFrom, dateTo);
 var aggregation = new ThingIF.Aggregation(ThingIF.AggregationType.MEAN, "average", "currentTemperature", "integer");
-var request = new ThingIF.QueryStateRequest(timeRange, true, aggregation)
-// grouped results
-var api.queryStates(request).then(function(historyResults){
-  var groupedResults = historyResults.getResults();
- 
-  for(var i in groupedResults) {
-    var groupedResult = groupedResults[i];
-    for (var j in groupedResult.results) {
-      // use groupedResult.rangeFrom or groupedResult.rangeTo
-      var state = groupedResult.results[j];
-      // handle the state
-    }
-  }
+var request1 = new ThingIF.QueryStateRequest(timeRange, true, aggregation)
+var request2 = new ThingIF.QueryStateRequest(timeRange, true, aggregation, "AirConditionerAlias")
+var historyStatesV1 = null;
+
+// query history state of version 1
+var api.queryStates(request1).then(function(historyResults){
+  historyStatesV1 = historyResults.getResults();
+  // query history state of version 2
+  return api.queryStates(request2);
+}).then(function(historyResultsV2){ // history state of version 2
+   // combine historyResultsV2 with historyStatesV1
 }).catch(function(err){
   // handle the error
 });
 ```
-
-#### 1.1.14 Query history trait enabled and grouped states
-
-To query the thing state after using trait for this thing, need to provide alias. 
-
-```
-var dateFrom // Date instance.
-var dateTo // Date instance.
-var timeRange = new ThingIF.TimeRange(dateFrom, dateTo);
-var aggregation = new ThingIF.Aggregation(ThingIF.AggregationType.MEAN, "average", "currentTemperature", "integer");
-var request = new ThingIF.QueryStateRequest(timeRange, true, aggregation, "BasicFeatureAlias")
-
-// grouped results
-
-var api.queryStates(request).then(function(historyResults){
-  var groupedResults = historyResults.getResults();
- 
-  for(var i in groupedResults) {
-    var groupedResult = groupedResults[i];
-    for (var j in groupedResult.results) {
-      // use groupedResult.rangeFrom or groupedResult.rangeTo
-      var state = groupedResult.results[j];
-      // handle the state
-    }
-  }
-}).catch(function(err){
-  // handle the error
-});
-```
-#### 1.1.15 Combine grouped results
-Combine grouped results of step 13 and step 14 to get all average temperature every 5 minutes.
+- draw graph to show max value of state graph
+In example system, mobile app draw graph to show max temperature in every 5 minutes. Also need to combine states of version 1 with new version's.
+Snippets similar to average graph, so not listed here.
+- draw graph to show min value of state graph
+In example system, mobile app draw graph to show min temperature in every 5 minutes. Also need to combine states of version 1 with new version's.
+Snippets similar to average graph, so not listed here.
+- draw graph to show count of state graph
+In example system, COUNT aggregation is not used. For the system may need to use this aggregation, the snippet is similar to average graph.
+- draw graph to show sum of value of states graph
+In example system, SUM aggregation is not used. For the system may need to use this aggregation, the snippet is similar to average graph.
 
 ### 1.2 Unexpected usage
 
@@ -381,7 +278,90 @@ This use case happens when system updates to new version.
 
 For example, in air condition system version 3. It needs to update firmware version in mobile app/thing app once in the first launch after downloaded the new version of apps.
 ### 2.1 Expected usage
-refer [step 7](#117-update-firmware-version-using-sdk) ~ [step 12](#1115-combine-grouped-results) of expected usage of Introduce Trait to existing service.
+#### 1.1.6 Update firmware version, and define trait, trait version, and trait alias
+
+It is normal to introduce new features to existing system. Developer must update both mobile app and thing app. In the example system, when the air conditioner system is updated to version 3, a new feature introduced to allow user control the humidity of the room through the air conditioner.
+
+Developer updates the firmware version(`v3`), define new trait, trait version and trait alias for the thing type `MyAirCondition`. 
+
+To make humidity controlling capability reusability, developer add new trait `HumidityController` and trait version `1`
+
+```
+{
+      "dataGroupingInterval": "1_MINUTES",
+      "actions": [
+        {
+          "setPresetHumidity": {
+            "description": "Set the humidity of room",
+            "payloadSchema": {
+              "type": "integer"
+            }
+          }
+        }
+      ],
+      "states": [
+        {
+          "currentHumidity": {
+            "description": "The current humidity of the room",
+            "payloadSchema": {
+              "maximum": 0,
+              "type": "integer",
+              "minimum": 100
+            }
+          }
+        }
+      ]
+}
+```
+
+Developer defined trait alias `HumidityAlias` with trait `HumidityController`, trait version `1` for firmware version `v3`
+
+Developer defined trait alias `AirConditionerAlias` with trait `AirConditioner`, trait version `1` for firmware version `v3`
+
+
+#### 1.1.7 Update firmware version using SDK
+
+```
+api.updateFirmwareVersion("v3").then(function(){
+  // Do something
+}).catch(function(error) {
+  // handle error
+})
+```
+
+#### 1.1.8 send command with new trait
+
+```
+// already finished to onboard
+var traitAlias = "HumidityAlias";
+var actions = [{traitAlias: [{"setPresetHumidity":50}]}];
+var request = new ThingIF.PostCommandRequest(actions);
+api.postNewCommand(request).then(function(command) {
+   // Do something
+}).catch(function(err){
+   // Error handling
+});
+```
+
+#### 1.1.9 Create trigger with new trait
+
+```
+  var airConditionerAlias = "AirConditionerAlias";
+  var humidityAlias = "HumidityAlias";
+  var humidityActions = {humidityAlias: [{"setPresetHumidity": 50}]};
+  var clause1 = new ThingIF.Equals("power", "true", airConditionerAlias);
+  var clause2 = new ThingIF.Range.GreaterThan("currentHumidity", 70, humidityAlias);
+  var and = new ThingIF.And(clause1, clause2);
+  var condition = new ThingIF.Condition(and);
+  var statePredicate = new ThingIF.StatePredicate(condition, ThingIF.TriggersWhen.CONDITION_TRUE);
+  var triggerCommandObject = new ThingIF.TriggerCommandObject([humidityActions]);
+  var request = new ThingIF.PostCommandTriggerRequest(triggerCommandObject, statePredicate);
+  api.postCommandTrigger(request).then(function(trigger) {
+    // Do something
+  }).catch(function(err){
+    // Error handling
+  });
+```
 
 ### 2.2 Unexpected usage
 
@@ -439,13 +419,13 @@ Like version 4 in example system.
 #### 3.1.2 Define firmware version, trait alias
 
 Define firmware version `v4`. 
-Define trait alias `BasicFeaturesAlias` with firmware version `v4`, trait `AirConditioner`, and trait version `2`
+Define trait alias `AirConditionerAlias` with firmware version `v4`, trait `AirConditioner`, and trait version `2`
 Define trait alias `HumidityAlias` with firmware version `v4`, trait `HumidityTrait`, and trait version `1`
 
 #### 3.1.3 Create trigger
 
 ```
-  var basicFeaturesAlias = "BasicFeatureAlias";
+  var airConditionerAlias = "AirConditionerAlias";
   var humidityAlias = "HumidityAlias";
   var humidityActions = {humidityAlias: [{"setHumidity": 50}]};
   var clause = new ThingIF.Range.GreaterThan("currentHumidity", 70, humidityAlias);
