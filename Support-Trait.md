@@ -263,31 +263,19 @@ api.postCommandTrigger(request).then(function(trigger) {
    }
 });
   ```
+#### 1.2.2 Mobile app not update, thing app is not updated. 
+It is fine in this case. 
 
-#### 1.2.2 Mobile App has not been updated.
-Developer need to update mobile app.
+#### 1.2.3 Mobile app updated, firmware version of thing is not updated
 
-```
-var traitAlias = "HumidityAlias";
-var actions = [{traitAlias: [{"setHumidity":50}]}];
-var request = new ThingIF.PostCommandRequest(actions);
-api.postNewCommand(request).then(function(command) {
-}).catch(function(err){
-   // Error handling
-   if (err.name == ThingIF.Errors.HttpError) {
-      if(err.body.errorCode == "COMMAND_TRAIT_VALIDATION") {
-        // if error contains the target firmware version, and the target firmware version number is greater than current firmware version, should inform end-user to update mobile app
-      }else{
-          // handle the error
-      }
-   } else {
-      // handle other error
-   }
-});
-```
+Mobile app was updated, so command and trigger using trait format. The firmware version of thing must be updated after onboard thing by mobile app( SDK doesn't take care automatically update of thing, since the firmware version is string, which is difficult to judge which is version is earlier or later. Should take care by developer). But for some reasons, the new version of mobile app didn't update the firmware version of existing thing from neither mobile app nor thing app.
 
-#### 1.2.3 Uses who hasn’t applied updates both for Mobile App and Thing App
-For this usage, if trait is introduced for this update, but both mobile app and thing app haven't apply the update. There will be not error. 
+- send command from mobile app
+
+  This is should be okay, since there was not validation for non trait thing in server. And thing app can receive trait format command. 
+
+- send command trigger from mobile app
+
 
 #### 1.2.4 Trigger defined before Trait has been introduced is fired.
 For this usage, when user is checking the trigger list for the status of trigger, should inform user the disabled ones. 
