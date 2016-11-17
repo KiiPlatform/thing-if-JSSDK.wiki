@@ -26,10 +26,31 @@ This document lists usages of SDK for supporting trait based on use cases. An ex
         * [1.2.5 Command trigged by old trigger(v1)](#125-command-trigged-by-old-triggerv1)
     * [2 Update Firmware Version](#2-update-firmware-version)
       * [2.1 Expected Usage](#21-expected-usage)
+        * [2.1.1 Update firmware version, and define trait, trait version, and trait alias](#211-update-firmware-version-and-define-trait-trait-version-and-trait-alias)
+        * [2.1.2 Onboarding](#212-onboarding)
+        * [2.1.3 Update firmware version using SDK](#213-update-firmware-version-using-sdk)
+        * [2.1.4 send command with new trait](#214-send-command-with-new-trait)
+        * [2.1.5 Create trigger with new trait](#215-create-trigger-with-new-trait)
+        * [2.1.6 Query all ungrouped history state to draw most detailed graph](#216-query-all-ungrouped-history-state-to-draw-most-detailed-graph)
+        * [2.1.7 Query all grouped history states to draw other graphs](#217-query-all-grouped-history-states-to-draw-other-graphs)
       * [2.2 Unexpected Usage](#22-unexpected-usage)
+        * [2.2.1 Mobile App not updated, firmware version of thing updated(by thing app)](#221-mobile-app-not-updated-firmware-version-of-thing-updatedby-thing-app)
+        * [2.2.2 Mobile app not update, thing app is not updated](#222-mobile-app-not-update-thing-app-is-not-updated)
+        * [2.2.3 Mobile app updated, firmware version of thing is not updated](#223-mobile-app-updated-firmware-version-of-thing-is-not-updated)
+        * [2.2.4 Mobile app updated, firmware version of thing updated](#224-mobile-app-updated-firmware-version-of-thing-updated)
+        * [2.2.5 Command trigged by old trigger(v2)](#225-command-trigged-by-old-triggerv2)
     * [3 Deprecate existing capability](#3-deprecate-existing-capability)
       * [3.1 Expected Usage](#31-expected-usage)
+        * [3.1.1 Remove action from trait in new trait version](#311-remove-action-from-trait-in-new-trait-version)
+        * [3.1.2 Define firmware version, trait alias](#312-define-firmware-version-trait-alias)
+        * [3.1.3 Send command](#313-send-command)
+        * [3.1.4 Create trigger](#314-create-trigger)
       * [3.2 Unexpected Usage](#32-unexpected-usage)
+        * [3.2.1 Mobile App not updated, firmware version of thing updated(by thing app)](#321-mobile-app-not-updated-firmware-version-of-thing-updatedby-thing-app)
+        * [3.2.2 Mobile app not update, thing app is not updated](#322-mobile-app-not-update-thing-app-is-not-updated)
+        * [3.2.3 Mobile app updated, firmware version of thing is not updated](#323-mobile-app-updated-firmware-version-of-thing-is-not-updated)
+        * [3.2.4 Mobile app updated, firmware version of thing updated](#324-mobile-app-updated-firmware-version-of-thing-updated-1)
+        * [3.2.5 Command trigged by old trigger(v3)](#325-command-trigged-by-old-triggerv3)
 
 # Example System
 The example used in this documentation is an air conditioner system under the home environment. A mobile app of this system enables end user to send command to change the environment data of the room(like temperature, humidity, and etc.) and managing trigger, which can trigger command based on the state of air conditioner(for example, to keep temperature of the room to 27 degree, need a trigger can trigger a command to change temperature 27 degree, when temperature of room is greater than that value sensing by the air conditioner).  A thing app of this system is running on the air conditioner can directly connect to kii server and is waiting for the command or updating its sates (temperature/humidity) periodically. 
@@ -600,7 +621,7 @@ Define trait alias `HumidityAlias` with firmware version `v4`, trait `HumidityTr
 
 #### 3.1.3 Send command
 
-#### 3.1.3 Create trigger
+#### 3.1.4 Create trigger
 
 ### 3.2 Unexpected usage
 #### 3.2.1 Mobile App not updated, firmware version of thing updated(by thing app).
@@ -624,8 +645,8 @@ It is fine in this case.
 
 #### 3.2.3 Mobile app updated, firmware version of thing is not updated
 Same as 2.2.3. 
-#### 2.2.4 Mobile app updated, firmware version of thing updated
+#### 3.2.4 Mobile app updated, firmware version of thing updated
 Same as 1.2.4
-#### 2.2.5 Command trigged by old trigger(v3)
+#### 3.2.5 Command trigged by old trigger(v3)
 If command trigged by the trigger of previous version, and contains the 3rd kind of action, the trigger will be disabled by server. 
 The disabled trigger must be informed to user, when user is checking the trigger list for the status of trigger. Snippet is same as 1.2.5
