@@ -527,11 +527,15 @@ When thing app is updated, and the firmware version of thing is updated. Old com
  The disabled trigger must be informed to user, when user is checking the trigger list for the status of trigger. Snippet is same as 1.2.5
 
 ## 3 Deprecate existing capability
+
+For existing system, it is not so command to remove capability, but still need to be considered. 
+
 Like version 4 in example system. 
 ### 3.1 Expected usage
 
-#### 3.1.1 Remove `turnPower` of trait `AirConditioner` in version 2
+#### 3.1.1 Remove action from trait in new trait version
 
+Define trait version `2` for trait `AirConditioner`
 ```
 {
       "dataGroupingInterval": "15_MINUTES",
@@ -576,23 +580,9 @@ Define firmware version `v4`.
 Define trait alias `AirConditionerAlias` with firmware version `v4`, trait `AirConditioner`, and trait version `2`
 Define trait alias `HumidityAlias` with firmware version `v4`, trait `HumidityTrait`, and trait version `1`
 
-#### 3.1.3 Create trigger
+#### 3.1.3 Send command
 
-```
-  var airConditionerAlias = "AirConditionerAlias";
-  var humidityAlias = "HumidityAlias";
-  var humidityActions = {humidityAlias: [{"setHumidity": 50}]};
-  var clause = new ThingIF.Range.GreaterThan("currentHumidity", 70, humidityAlias);
-  var condition = new ThingIF.Condition(clause);
-  var statePredicate = new ThingIF.StatePredicate(condition, ThingIF.TriggersWhen.CONDITION_TRUE);
-  var triggerCommandObject = new ThingIF.TriggerCommandObject([humidityActions]);
-  var request = new ThingIF.PostCommandTriggerRequest(triggerCommandObject, statePredicate);
-  api.postCommandTrigger(request).then(function(trigger) {
-    // Do something
-  }).catch(function(err){
-    // Error handling
-  });
-```
+#### 3.1.3 Create trigger
 
 ### 3.2 Unexpected usage
 #### 3.2.1 Version inconsistency: old Thing App. 
