@@ -585,33 +585,29 @@ Define trait alias `HumidityAlias` with firmware version `v4`, trait `HumidityTr
 #### 3.1.3 Create trigger
 
 ### 3.2 Unexpected usage
-#### 3.2.1 Version inconsistency: old Thing App. 
-Not handle in SDK
-#### 3.2.2 Version inconsistency: old Mobile App.
-Inform end user to update the mobile app by checking error.
-```
-var traitAlias = "BasicFeatuersAlias";
-var actions = [{traitAlias: [{"turnPower":false}]}];
-var request = new ThingIF.PostCommandRequest(actions);
-api.postNewCommand(request).then(function(command) {
-}).catch(function(err){
-   // Error handling
-   if (err.name == ThingIF.Errors.HttpError) {
-      if(err.body.errorCode == "COMMAND_TRAIT_VALIDATION") {
-        //check whether is because the action removed, inform user to update mobile app, then
-        return;
-      }else{
-          // handle the error
-      }
-   } else {
-      // handle other error
-   }
-});
-```
-#### 3.2.3 Existing Trigger
-When command triggered by existing trigger, and this command has the removed action. The error should only bee noticed by end user. So not handle in mobile app/SDK
+#### 3.2.1 Mobile App not updated, firmware version of thing updated(by thing app).
 
-## 4 Use External Trait
+The mobile app was not updated, still in version 2(non trait system). And thing app was already updated to version 3 and firmware version of the thing was already updated by thing app. 
 
-### 4.1 Expected usage
-Step like `Introduce Trait to existing service`
+- send command from mobile app
+
+  As listed in 2.2.1, there are 3 kinds of actions, in the example system. If command only contain 1st kind of action, it will be fine.  
+
+  If mobile app send command container the 3rd action, server will response error. Mobile app must recognise this error, and inform user to update the mobile app. 
+
+- send command trigger from mobile app
+  
+  If mobile app send trigger only contains 1st kind of action/state, it will be fine. 
+
+  If mobile app send trigger contains 3rd kind of action/state, server will response error. Mobile app must recognise this error, and inform user to update the mobile app. 
+  
+#### 3.2.2 Mobile app not update, thing app is not updated. 
+It is fine in this case. 
+
+#### 3.2.3 Mobile app updated, firmware version of thing is not updated
+Same as 2.2.3. 
+#### 2.2.4 Mobile app updated, firmware version of thing updated
+Same as 1.2.4
+#### 2.2.5 Command trigged by old trigger(v3)
+If command trigged by the trigger of previous version, and contains the 3rd kind of action, the trigger will be disabled by server. 
+The disabled trigger must be informed to user, when user is checking the trigger list for the status of trigger. Snippet is same as 1.2.5
