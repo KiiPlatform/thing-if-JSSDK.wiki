@@ -4,10 +4,10 @@ This document lists usages of SDK for supporting trait based on use cases. An ex
 # Table of Contents
 
   * [Example System](#example-system)
-    * [Version 1: Non trait system]()
-    * [Version 2: Introduce trait](#version-2-introduce-trait)
-    * [Version 3: Add capability]
-    * [Version 4: Remove capability]
+    * [Version 1: Non trait based system](#version-1-non-trait-based-system)
+    * [Version 2: Introduce trait and firmware version](#version-2-introduce-trait-and-firmware-version)
+    * [Version 3: Add capability](#version-3-add-capability)
+    * [Version 4: Remove capability](#version-4-remove-capability)
   * [Use Cases](#use-cases)
     * [1 Introduce trait to existing service](#1-introduce-trait-to-existing-service)
       * [1.1 Expected Usage](#11-expected-usage)
