@@ -407,7 +407,7 @@ api.postNewCommand(request).then(function(command) {
   });
 ```
 
-#### 1.1.6 Query all ungrouped history state to draw most detailed graph
+#### 2.1.6 Query all ungrouped history state to draw most detailed graph
 
 This use case shows querying trait enabled state. 
 
@@ -425,7 +425,7 @@ var api.queryStates(request).then(function(historyResults){
 });
 ```
 
-#### 1.1.8 Query all grouped history states to draw other graphs
+#### 2.1.7 Query all grouped history states to draw other graphs
 Aggregation method(MAX, MIN, COUNT, MEAN, SUM) can be applied to grouped history state results for drawing statistics graph.
 - draw graph to show average graph
 
@@ -461,14 +461,70 @@ var api.queryStates(request).then(function(historyResults){
 - draw graph to show sum of value of states graph
 
   In example system, SUM aggregation is not used. For the system may need to use this aggregation, the snippet is similar to average graph.
+
 ### 2.2 Unexpected usage
 
-#### 2.2.1 New alias has same name but different trait is bound to it. 
-Since the definition of trait alias done by developer through REST API or in developer portal, it is out of control of mobile app/SDK
-#### 2.2.2 New alias has different name. 
-Since the definition of trait alias done by developer through REST API or in developer portal, it is out of control of mobile app/SDK
-#### 2.2.3 Adds new alias to released version. 
-Since the definition of trait alias done by developer through REST API or in developer portal, it is out of control of mobile app/SDK
+#### 2.2.1 Mobile App not updated, firmware version of thing updated(by thing app).
+The mobile app was not updated, still in version 2(non trait system). And thing app was already updated to version 3 and firmware version of the thing was already updated by thing app. 
+
+- send command from mobile app
+
+  Action in command can have 3 possibilities: 
+  - Action is not disabled in existing trait in new firmware version, like `setPresetTemperature` or `turnPower` from trait `AirConditioner`, version 1. 
+  - Action is from new trait's defined in new firmware version, like `setPresetHumidity` from trait `HumidityController`, version 1. 
+  - Action is disabled in existing trait in new firmware version. Example will in next section(Deprecate existing capability)
+
+  In the example system, the non updated mobile app(version 2) can only send the first kind of action. So there must not be error response from server. 
+
+- send command trigger from mobile app
+  
+ State in condition of command trigger has the same possibilities as action's: 
+  - State is still existing in existing trait in new firmware version, like `currentTemperature` or `power` from trait `AirConditioner`, version 1. 
+  - State is from new trait's defined in new firmware version, like `currentHumidity` from trait `HumidityController`, version 1. 
+  - State is removed in existing trait in new firmware version. Example will in next section(Deprecate existing capability)
+
+  In the example system, the non updated mobile app(version 2) can only send the first kind of action and state. So there must not be error response from server, when the thing is updated to firmware version 3. 
+  
+#### 2.2.2 Mobile app not update, thing app is not updated. 
+It is fine in this case. 
+
+#### 2.2.3 Mobile app updated, firmware version of thing is not updated
+
+The firmware version of thing must be updated after onboard thing by mobile app( SDK doesn't take care automatically update of thing, since the firmware version is string, which is difficult to judge which is version is earlier or later. Should take care by developer). But for some reasons, the new version of mobile app didn't update the firmware version of existing thing from neither mobile app nor thing app.
+
+- send command from mobile app
+
+  As list in 2.2.1, there are 3 possibility for action in new firmware version. And because mobile app is already updated. So if the action in command include 2nd kind of action, the server must response error. 
+
+  ```
+// already finished to onboard
+var traitAlias = "HumidityAlias";
+var actions = [{traitAlias: [{"setPresetHumidity":50}]}];
+var request = new ThingIF.PostCommandRequest(actions);
+api.postNewCommand(request).then(function(command) {
+}).catch(function(err){
+  if(err.body.errorCode == "COMMAND_TRAIT_VALIDATION") {
+    // the err.body.targetFirmwareVersion should show the non updated firmware version, should smaller than the firmware version of mobile app (assume mobile app hard coded the firmware version, can be used for check). Must call api.updateFirmwareVersion
+  }else{
+    // handle the error
+  }
+});
+  ```
+
+- send command trigger from mobile app
+
+  As list in 2.2.1, there are 3 possibility for state/action in condition in new firmware version. And because mobile app is already updated. So if the action/action in command/condition include 2nd kind of action, the server must response error. 
+ Mobile app must recognise this error and perform update of thing type and firmware version.
+
+#### 2.2.4 Mobile app updated, firmware version of thing updated
+
+Same as 1.2.4
+
+#### 2.2.5 Command trigged by old trigger(v2)
+
+When thing app is updated, and the firmware version of thing is updated. Old command trigger in version 2, if the predicate(condition satisfied or scheduled), and the command contains the 3rd kind of action(list in 2.2.1) will not be sent to thing app, then server will disable this trigger. If the trigged command contains the 1st kind of action(listed in 2.2.1). The command still can be sent to thing app. 
+
+ The disabled trigger must be informed to user, when user is checking the trigger list for the status of trigger. Snippet is same as 1.2.5
 
 ## 3 Deprecate existing capability
 Like version 4 in example system. 
