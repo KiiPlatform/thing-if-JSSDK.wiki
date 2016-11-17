@@ -49,7 +49,7 @@ This document lists usages of SDK for supporting trait based on use cases. An ex
         * [3.2.1 Mobile App not updated, firmware version of thing updated(by thing app)](#321-mobile-app-not-updated-firmware-version-of-thing-updatedby-thing-app)
         * [3.2.2 Mobile app not update, thing app is not updated](#322-mobile-app-not-update-thing-app-is-not-updated)
         * [3.2.3 Mobile app updated, firmware version of thing is not updated](#323-mobile-app-updated-firmware-version-of-thing-is-not-updated)
-        * [3.2.4 Mobile app updated, firmware version of thing updated](#324-mobile-app-updated-firmware-version-of-thing-updated-1)
+        * [3.2.4 Mobile app updated, firmware version of thing updated](#324-mobile-app-updated-firmware-version-of-thing-updated)
         * [3.2.5 Command trigged by old trigger(v3)](#325-command-trigged-by-old-triggerv3)
 
 # Example System
