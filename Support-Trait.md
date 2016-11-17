@@ -11,7 +11,19 @@ This document lists usages of SDK for supporting trait based on use cases. An ex
   * [Use Cases](#use-cases)
     * [1 Introduce trait to existing service](#1-introduce-trait-to-existing-service)
       * [1.1 Expected Usage](#11-expected-usage)
+        * [1.1.1 Define thing type, firmware version, trait, trait version and trait alias](#111-define-thing-type-firmware-version-trait-trait-version-and-trait-alias)
+        * [1.1.2 Onboarding](#112-onboarding)
+        * [1.1.3 Update thing type and firmware version for thing](#113-update-thing-type-and-firmware-version-for-thing)
+        * [1.1.4 Send command](#114-send-command)
+        * [1.1.5 Create Trigger](#115-create-trigger)
+        * [1.1.6 Query all ungrouped history state to draw most detailed graph](#116-query-all-ungrouped-history-state-to-draw-most-detailed-graph)
+        * [1.1.7 Query all grouped history states to draw other graphs](#117-query-all-grouped-history-states-to-draw-other-graphs)
       * [1.2 Unexpected Usage](#12-unexpected-usage)
+        * [1.2.1 Mobile App not updated, firmware version of thing updated(by thing app)](#121-mobile-app-not-updated-firmware-version-of-thing-updatedby-thing-app)
+        * [1.2.2 Mobile app not update, thing app is not updated.](#122-mobile-app-not-update-thing-app-is-not-updated)
+        * [1.2.3 Mobile app updated, firmware version of thing is not updated](#123-mobile-app-updated-firmware-version-of-thing-is-not-updated)
+        * [1.2.4 Mobile app updated, firmware version of thing updated](#124-mobile-app-updated-firmware-version-of-thing-updated)
+        * [1.2.5 Command trigged by old trigger(v1)](#125-command-trigged-by-old-triggerv1)
     * [2 Update Firmware Version](#2-update-firmware-version)
       * [2.1 Expected Usage](#21-expected-usage)
       * [2.2 Unexpected Usage](#22-unexpected-usage)
@@ -147,7 +159,7 @@ api.postNewCommand(request).then(function(command) {
   });
 ```
 
-#### 1.1.7 Query all ungrouped history state to draw most detailed graph
+#### 1.1.6 Query all ungrouped history state to draw most detailed graph
 In version 1, there were a lot of history state stored in server, so also need to combine these datas with the ones in new version. Since in server, the history state is stored in different time series bucket with the ones after using trait, need to call query history state separately. 
 
 ```
@@ -170,7 +182,7 @@ var api.queryStates(request1).then(function(historyResults){
 });
 ```
 
-#### 1.1.8 Query all grouped history states to draw other graphs
+#### 1.1.7 Query all grouped history states to draw other graphs
 Aggregation method(MAX, MIN, COUNT, MEAN, SUM) can be applied to grouped history state results for drawing statistics graph.
 - draw graph to show average graph
 
