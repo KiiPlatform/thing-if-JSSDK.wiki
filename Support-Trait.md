@@ -21,13 +21,13 @@ This document lists usages of SDK for supporting trait based on use cases. An ex
 The example used in this documentation is an air conditioner system under the home environment. A mobile app of this system enables end user to send command to change the environment data of the room(like temperature, humidity, and etc.) and managing trigger, which can trigger command based on the state of air conditioner(for example, to keep temperature of the room to 27 degree, need a trigger can trigger a command to change temperature 27 degree, when temperature of room is greater than that value sensing by the air conditioner).  A thing app of this system is running on the air conditioner can directly connect to kii server and is waiting for the command or updating its sates (temperature/humidity) periodically. 
 
 ## Version 1: Non-trait base
-This system was developed without using trait in version 1. In this version, mobile app can send command `turnPower` and/or `setPresetTemperature` to air conditioner. The state of air conditioner has `power`, and `currentTemperature`. The mobile retrieves history states of temperature and show it in different graphs: most detailed graph; average temperature of every fifteen minutes graph; max temperature of every fifteen minutes graph; min temperature of every fifteen minutes graph. 
+This system was developed without using trait in version 1. In this version, mobile app can send command `turnPower` and/or `setPresetTemperature` to air conditioner. The state of air conditioner has `power`, and `currentTemperature`. The mobile app retrieves history states of temperature and show it in different graphs: most detailed graph; average temperature of every fifteen minutes graph; max temperature of every fifteen minutes graph; min temperature of every fifteen minutes graph. 
 
 ## Version 2: Introduce trait
-Since trait can provide better way to describe capability of thing, and can validate the actions and state in server. This system started to use trait in version 2.
+Since trait can provide better way to describe capability of thing, and can validate the actions and state in server. This system started to use trait in version 2. 
 
 ## Version 3: Add capability
-This system added new feature to enable users to set humidity of the room through this air conditioner in version 3. Action `setPresetHumidity` and state `currentHumidity` were added.
+This system added new feature to enable users to set humidity of the room through this air conditioner in version 3. Action `setPresetHumidity` and state `currentHumidity` were added. Mobile app add new graph for humidity: most detail graph; average humidity of every fifteen minutes; max humidity of every fifteen minutes; min humidity of every fifteen minutes.
 
 ## Version 4: Remove capability
 For some season the system disabled the action `turnPower`, the user needs to turn on/off power manually in version 4. Action `turnPower` and state `power` were removed in this version.
@@ -306,13 +306,10 @@ api.listTriggers().then(function(queryResult){
 ```
 
 ## 2 Update Firmware Version
-This use case happens when system updates to new version. 
-
-For example, in air condition system version 3. It needs to update firmware version in mobile app/thing app once in the first launch after downloaded the new version of apps.
+This use case for existing system is using trait, and the next update just add new capabilities to the things. The example is air condition system version 3. 
 ### 2.1 Expected usage
-#### 1.1.6 Update firmware version, and define trait, trait version, and trait alias
-
-It is normal to introduce new features to existing system. Developer must update both mobile app and thing app. In the example system, when the air conditioner system is updated to version 3, a new feature introduced to allow user control the humidity of the room through the air conditioner.
+#### 2.1.1 Update firmware version, and define trait, trait version, and trait alias
+Developer must update both mobile app and thing app. In the example system, when the air conditioner system is updated to version 3, a new feature introduced to allow user control the humidity of the room.
 
 Developer updates the firmware version(`v3`), define new trait, trait version and trait alias for the thing type `MyAirCondition`. 
 
@@ -320,7 +317,7 @@ To make humidity controlling capability reusability, developer add new trait `Hu
 
 ```
 {
-      "dataGroupingInterval": "1_MINUTES",
+      "dataGroupingInterval": "15_MINUTES",
       "actions": [
         {
           "setPresetHumidity": {
@@ -350,8 +347,23 @@ Developer defined trait alias `HumidityAlias` with trait `HumidityController`, t
 
 Developer defined trait alias `AirConditionerAlias` with trait `AirConditioner`, trait version `1` for firmware version `v3`
 
+#### 2.1.2 Onboarding
+The thingType and firmwareVersion past to onboarding function, only affect the new thing. For the thing which were onboarded once in old system, can not change thingType and firmwareVersion during onboarding. 
+```
+var owner = new ThingIF.TypedID(ThingIF.Types.User, "your user id");
+var app = new ThingIF.App("your appID", "your app key", ThingIF.Site.US);
+var api = new ThingIF.ThingIFAPI(owner, "your user's access token", app);
+var vendorThingID = "your thing's vendor thing ID";
+var password = "your thing's password";
+var request = new ThingIF.OnboardWithVendorThingIDRequest(vendorThingID, password, owner, "MyAirConditioner", null, "v3");
+api.onboardWithVendorThingID(request).then(function(result){
+  // handle the result
+}).catch(function(err){
+  // handle the err
+})
+```
 
-#### 1.1.7 Update firmware version using SDK
+#### 2.1.3 Update firmware version using SDK
 
 ```
 api.updateFirmwareVersion("v3").then(function(){
@@ -361,7 +373,7 @@ api.updateFirmwareVersion("v3").then(function(){
 })
 ```
 
-#### 1.1.8 send command with new trait
+#### 2.1.4 send command with new trait
 
 ```
 // already finished to onboard
@@ -375,7 +387,7 @@ api.postNewCommand(request).then(function(command) {
 });
 ```
 
-#### 1.1.9 Create trigger with new trait
+#### 2.1.5 Create trigger with new trait
 
 ```
   var airConditionerAlias = "AirConditionerAlias";
@@ -395,6 +407,60 @@ api.postNewCommand(request).then(function(command) {
   });
 ```
 
+#### 1.1.6 Query all ungrouped history state to draw most detailed graph
+
+This use case shows querying trait enabled state. 
+
+```
+var dateFrom // Date instance 
+var dateTo // Date instance
+var timeRange = new ThingIF.TimeRange(dateFrom, dateTo);
+var request = new ThingIF.QueryStateRequest(timeRange, null, null, "HumidityAlias")
+
+var api.queryStates(request).then(function(historyResults){
+  historyStates = historyResults.getResults();
+  // consume the historyStates to draw graph
+}).catch(function(err){
+  // handle the error
+});
+```
+
+#### 1.1.8 Query all grouped history states to draw other graphs
+Aggregation method(MAX, MIN, COUNT, MEAN, SUM) can be applied to grouped history state results for drawing statistics graph.
+- draw graph to show average graph
+
+  In example system, mobile app draw graph to show average humidity in every 15 minutes. Also need to combine states of version 1 with new version's. 
+
+  ```
+var dateFrom // Date instance 
+var dateTo // Date instance
+var timeRange = new ThingIF.TimeRange(dateFrom, dateTo);
+var aggregation = new ThingIF.Aggregation(ThingIF.AggregationType.MEAN, "average", "currentHumidity", "integer");
+var request = new ThingIF.QueryStateRequest(timeRange, true, aggregation, "HumidityAlias")
+
+// query history state of version 1
+var api.queryStates(request).then(function(historyResults){
+  historyStates = historyResults.getResults();
+  // consume historyStates
+}).catch(function(err){
+  // handle the error
+});
+  ```
+- draw graph to show max value of state graph
+
+  In example system, mobile app draw graph to show max humidity in every 15 minutes. Also need to combine states of version 1 with new version's. Snippets similar to average graph, so not listed here.
+
+- draw graph to show min value of state graph
+
+  In example system, mobile app draw graph to show min humidity in every 15 minutes. Also need to combine states of version 1 with new version's. Snippets similar to average graph, so not listed here.
+
+- draw graph to show count of state graph
+
+  In example system, COUNT aggregation is not used. For the system may need to use this aggregation, the snippet is similar to average graph.
+
+- draw graph to show sum of value of states graph
+
+  In example system, SUM aggregation is not used. For the system may need to use this aggregation, the snippet is similar to average graph.
 ### 2.2 Unexpected usage
 
 #### 2.2.1 New alias has same name but different trait is bound to it. 
