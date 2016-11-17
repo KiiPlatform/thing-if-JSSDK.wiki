@@ -411,6 +411,8 @@ api.postNewCommand(request).then(function(command) {
 
 This use case shows querying trait enabled state. 
 
+In the example system of version 3, when drawing graphs for `currentHumidity`, since this state was added in trait enabled version. Not need to query non trait history state for it. In version 3, still need to query state of `currentTemperature`, it is same as 1.1.6. The following snippet only shows query history state of `currentHumidity`. 
+
 ```
 var dateFrom // Date instance 
 var dateTo // Date instance
@@ -427,9 +429,12 @@ var api.queryStates(request).then(function(historyResults){
 
 #### 2.1.7 Query all grouped history states to draw other graphs
 Aggregation method(MAX, MIN, COUNT, MEAN, SUM) can be applied to grouped history state results for drawing statistics graph.
+
+In the example system of version 3, when drawing graphs for `currentHumidity`, since this state was added in trait enabled version. Not need to query non trait history state for it. In version 3, still need to query state of `currentTemperature`, it is same as 1.1.7. The following snippets only shows query history state of `currentHumidity`. 
+
 - draw graph to show average graph
 
-  In example system, mobile app draw graph to show average humidity in every 15 minutes. Also need to combine states of version 1 with new version's. 
+  In example system, mobile app draw graph to show average humidity in every 15 minutes.
 
   ```
 var dateFrom // Date instance 
@@ -438,7 +443,6 @@ var timeRange = new ThingIF.TimeRange(dateFrom, dateTo);
 var aggregation = new ThingIF.Aggregation(ThingIF.AggregationType.MEAN, "average", "currentHumidity", "integer");
 var request = new ThingIF.QueryStateRequest(timeRange, true, aggregation, "HumidityAlias")
 
-// query history state of version 1
 var api.queryStates(request).then(function(historyResults){
   historyStates = historyResults.getResults();
   // consume historyStates
@@ -448,11 +452,11 @@ var api.queryStates(request).then(function(historyResults){
   ```
 - draw graph to show max value of state graph
 
-  In example system, mobile app draw graph to show max humidity in every 15 minutes. Also need to combine states of version 1 with new version's. Snippets similar to average graph, so not listed here.
+  In example system, mobile app draw graph to show max humidity in every 15 minutes. Snippets similar to average graph, so not listed here.
 
 - draw graph to show min value of state graph
 
-  In example system, mobile app draw graph to show min humidity in every 15 minutes. Also need to combine states of version 1 with new version's. Snippets similar to average graph, so not listed here.
+  In example system, mobile app draw graph to show min humidity in every 15 minutes. Snippets similar to average graph, so not listed here.
 
 - draw graph to show count of state graph
 
