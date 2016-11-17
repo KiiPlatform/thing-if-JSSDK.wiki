@@ -263,6 +263,7 @@ api.postCommandTrigger(request).then(function(trigger) {
    }
 });
   ```
+
 #### 1.2.2 Mobile app not update, thing app is not updated. 
 It is fine in this case. 
 
