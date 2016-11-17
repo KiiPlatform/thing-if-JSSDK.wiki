@@ -272,13 +272,25 @@ Mobile app was updated, so command and trigger using trait format. The firmware 
 
 - send command from mobile app
 
-  This is should be okay, since there was not validation for non trait thing in server. And thing app can receive trait format command. 
-
+  Since the `Content-Type` header of trait command is `application/vnd.kii.CommandCreationRequest+json`, which require validation from defined, server will response error if the thing is not assigned with thingType, firmware version and trait. Mobile app must recognise this error and perform update of thing type and firmware version.
+    
 - send command trigger from mobile app
 
+  Trait alias is contained in clause and command, server will response error if the target thing is not configured with trait alias. Mobile app must recognise this error and perform update of thing type and firmware version.
 
-#### 1.2.4 Trigger defined before Trait has been introduced is fired.
-For this usage, when user is checking the trigger list for the status of trigger, should inform user the disabled ones. 
+#### 1.2.4 Mobile app updated, firmware version of thing updated
+
+Following cases can cause error: 
+- Send command with invalid alias
+- Send command with invalid actions
+- Create trigger with invalid alias in command
+- Create trigger with invalid actions in command
+- Create trigger with invalid alias in condition
+- Create trigger with invalid state in condition
+
+#### 1.2.5 Command trigged by old trigger(v1)
+
+When thing app is updated, and the firmware version of thing is updated. Old command trigger in version 1, if the predicate(condition satisfied or scheduled), the command will not be sent to thing app, since the command format is invalid(without trait alias), then server will disable this trigger. The disabled trigger must be informed to user, when user is checking the trigger list for the status of trigger. 
 
 ```
 api.listTriggers().then(function(queryResult){
@@ -291,9 +303,6 @@ api.listTriggers().then(function(queryResult){
    }
 })
 ```
-
-#### 1.2.5 Time Series Bucket is already used to store States.
-Before using trait, time series states storage is enabled when onboarding providing with dataGroupingInterval. However, you can not change after all. If using trait, the history thing states after introduced trait to thing, were stored by dataGroupingInterval of trait. These 2 dataGroupingInterval are coexisting. 
 
 ## 2 Update Firmware Version
 This use case happens when system updates to new version. 
