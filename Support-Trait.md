@@ -21,7 +21,7 @@ This document lists usages of SDK for supporting trait based on use cases. An ex
 The example used in this documentation is an air conditioner system under the home environment. A mobile app of this system enables end user to send command to change the environment data of the room(like temperature, humidity, and etc.) and managing trigger, which can trigger command based on the state of air conditioner(for example, to keep temperature of the room to 27 degree, need a trigger can trigger a command to change temperature 27 degree, when temperature of room is greater than that value sensing by the air conditioner).  A thing app of this system is running on the air conditioner can directly connect to kii server and is waiting for the command or updating its sates (temperature/humidity) periodically. 
 
 ## Version 1: Non-trait base
-This system was developed without using trait in version 1. In this version, mobile app can send command `turnPower` and/or `setPresetTemperature` to air conditioner. The state of air conditioner has `power`, and `currentTemperature`. The mobile retrieves history states of temperature and show it in different graphs: most detailed graph; average temperature of every five minutes graph; max temperature of every five minutes graph; min temperature of every five minutes graph. 
+This system was developed without using trait in version 1. In this version, mobile app can send command `turnPower` and/or `setPresetTemperature` to air conditioner. The state of air conditioner has `power`, and `currentTemperature`. The mobile retrieves history states of temperature and show it in different graphs: most detailed graph; average temperature of every fifteen minutes graph; max temperature of every fifteen minutes graph; min temperature of every fifteen minutes graph. 
 
 ## Version 2: Introduce trait
 Since trait can provide better way to describe capability of thing, and can validate the actions and state in server. This system started to use trait in version 2.
@@ -47,7 +47,7 @@ Then defined trait `AirConditioner` and trait version `1`, with the following ac
 
 ```
 {
-      "dataGroupingInterval": "5_MINUTES",
+      "dataGroupingInterval": "15_MINUTES",
       "actions": [
         {
           "turnPower": {
@@ -172,7 +172,7 @@ var api.queryStates(request1).then(function(historyResults){
 Aggregation method(MAX, MIN, COUNT, MEAN, SUM) can be applied to grouped history state results for drawing statistics graph.
 - draw graph to show average graph
 
-  In example system, mobile app draw graph to show average temperature in every 5 minutes. Also need to combine states of version 1 with new version's. 
+  In example system, mobile app draw graph to show average temperature in every 15 minutes. Also need to combine states of version 1 with new version's. 
 
   ```
 var dateFrom // Date instance 
@@ -196,11 +196,11 @@ var api.queryStates(request1).then(function(historyResults){
   ```
 - draw graph to show max value of state graph
 
-  In example system, mobile app draw graph to show max temperature in every 5 minutes. Also need to combine states of version 1 with new version's. Snippets similar to average graph, so not listed here.
+  In example system, mobile app draw graph to show max temperature in every 15 minutes. Also need to combine states of version 1 with new version's. Snippets similar to average graph, so not listed here.
 
 - draw graph to show min value of state graph
 
-  In example system, mobile app draw graph to show min temperature in every 5 minutes. Also need to combine states of version 1 with new version's. Snippets similar to average graph, so not listed here.
+  In example system, mobile app draw graph to show min temperature in every 15 minutes. Also need to combine states of version 1 with new version's. Snippets similar to average graph, so not listed here.
 
 - draw graph to show count of state graph
 
@@ -411,7 +411,7 @@ Like version 4 in example system.
 
 ```
 {
-      "dataGroupingInterval": "5_MINUTES",
+      "dataGroupingInterval": "15_MINUTES",
       "actions": [
         {
           "turnPower": {
