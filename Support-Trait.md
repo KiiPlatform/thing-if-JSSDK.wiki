@@ -53,16 +53,16 @@ This document lists usages of SDK for supporting trait based on use cases. An ex
         * [3.2.5 Command trigged by old trigger(v3)](#325-command-trigged-by-old-triggerv3)
 
 # Example System
-The example used in this documentation is an air conditioner system under the home environment. A mobile app of this system enables end user to send command to change the environment data of the room(like temperature, humidity, and etc.) and managing trigger, which can trigger command based on the state of air conditioner(for example, to keep temperature of the room to 27 degree, need a trigger can trigger a command to change temperature 27 degree, when temperature of room is greater than that value sensing by the air conditioner).  A thing app of this system is running on the air conditioner can directly connect to kii server and is waiting for the command or updating its sates (temperature/humidity) periodically. 
+The example used in this documentation is an air conditioner system under the home environment. A mobile app of this system enables end user to send command to change the environment data of the room(like temperature, humidity, and etc.) and manage triggers, which can trig command based on the state of air conditioner(for example, to keep temperature of the room to 27 degree, need a trigger can trigger a command to change temperature 27 degree, when temperature of room is greater than that value sensing by the air conditioner).  A thing app of this system is running on the air conditioner, which can directly connect to kii server and is waiting for the command or updating its sates (temperature/humidity) periodically. 
 
 ## Version 1: Non-trait based system
-This system was developed without using trait in version 1. In this version, mobile app can send command `turnPower` and/or `setPresetTemperature` to air conditioner. The state of air conditioner has `power`, and `currentTemperature`. The mobile app retrieves history states of temperature and show it in different graphs: most detailed graph; average temperature of every fifteen minutes graph; max temperature of every fifteen minutes graph; min temperature of every fifteen minutes graph. 
+This system was developed without trait in version 1. In this version, mobile app can send command `turnPower` and/or `setPresetTemperature` to air conditioner. The state of air conditioner has `power`, and `currentTemperature`. The mobile app retrieves history states of temperature and show it in different graphs: most detailed graph; average temperature every fifteen minutes graph; max temperature every fifteen minutes graph; min temperature every fifteen minutes graph. 
 
 ## Version 2: Introduce trait and firmware version
-Since trait can provide better way to describe capability of thing, and can validate the actions and state in server. This system started to use trait in version 2. 
+Since trait can provide better way to describe capability of thing, and can validate the actions and state in server. This system introduced trait in version 2. 
 
 ## Version 3: Add capability
-This system added new feature to enable users to set humidity of the room through this air conditioner in version 3. Action `setPresetHumidity` and state `currentHumidity` were added. Mobile app add new graph for humidity: most detail graph; average humidity of every fifteen minutes; max humidity of every fifteen minutes; min humidity of every fifteen minutes.
+This system added new feature to enable users to set humidity of the room through air conditioner in version 3. Action `setPresetHumidity` and state `currentHumidity` were added. Mobile app add new graph for humidity: most detail graph; average humidity every fifteen minutes; max humidity every fifteen minutes; min humidity every fifteen minutes.
 
 ## Version 4: Remove capability
 For some season the system disabled the action `turnPower`, the user needs to turn on/off power manually in version 4. Action `turnPower` and state `power` were removed in this version.
@@ -70,13 +70,14 @@ For some season the system disabled the action `turnPower`, the user needs to tu
 # Use cases
 
 ## 1 Introduce Trait to existing service
-For the system was not using trait for thing and starting to use trait in new version, it falls into this use case. Like version 2 of air conditioner system. 
+For the system didn't use trait for thing and is starting to use trait in new version, it falls into this use case. Like version 2 of air conditioner system. 
 
 ### 1.1 Expected usage
-In this section list the exception steps to this use case. 
+In this section list the exception steps for this use case. 
 
 #### 1.1.1 Define thing type, firmware version, trait, trait version and trait alias
-Developer defined thing type `MyAirConditioner`, and firmware version `v2`(to explicit the version 2 of the system). 
+
+In the example system version 2, developer defined thing type `MyAirConditioner`, and firmware version `v2`. 
 
 Then defined trait `AirConditioner` and trait version `1`, with the following actions and states 
 
@@ -122,6 +123,7 @@ Then defined a trait alias `AirConditionerAlias` with thing type `MyAirCondition
 
 #### 1.1.2 Onboarding
 The thingType and firmwareVersion past to onboarding function, only affect the new thing. For the thing which were onboarded once in old system, can not change thingType and firmwareVersion during onboarding. 
+
 ```
 var owner = new ThingIF.TypedID(ThingIF.Types.User, "your user id");
 var app = new ThingIF.App("your appID", "your app key", ThingIF.Site.US);
@@ -138,7 +140,7 @@ api.onboardWithVendorThingID(request).then(function(result){
 
 #### 1.1.3 Update thing type and firmware version for thing
 
-For the things which were onboarded once in old system, need to involve this step to update its thingType and firmwareVersion to start using trait. This step is not needed for new thing, which was already onboarded with new thingType and firmwareVersion. 
+For the things which were onboarded once in old system, need to involve this step to update their thingType and firmwareVersion to start using trait. This step is not needed for new thing, which was already onboarded with new thingType and firmwareVersion. 
 
 ```
 api.updateThingType("MyAirConditioner").then(function(){
@@ -181,7 +183,10 @@ api.postNewCommand(request).then(function(command) {
 ```
 
 #### 1.1.6 Query all ungrouped history state to draw most detailed graph
-In version 1, there were a lot of history state stored in server, so also need to combine these datas with the ones in new version. Since in server, the history state is stored in different time series bucket with the ones after using trait, need to call query history state separately. 
+
+In server, the history state is stored in different time series bucket with the ones after using trait, need to call query history state separately. 
+
+In example system, in version 1, there were a lot of history states stored in server, so also need to combine these datas with the ones updated in new version.
 
 ```
 var dateFrom // Date instance 
@@ -204,6 +209,7 @@ var api.queryStates(request1).then(function(historyResults){
 ```
 
 #### 1.1.7 Query all grouped history states to draw other graphs
+
 Aggregation method(MAX, MIN, COUNT, MEAN, SUM) can be applied to grouped history state results for drawing statistics graph.
 - draw graph to show average graph
 
@@ -248,11 +254,12 @@ var api.queryStates(request1).then(function(historyResults){
 ### 1.2 Unexpected usage
 
 #### 1.2.1 Mobile App not updated, firmware version of thing updated(by thing app).
-The mobile app was not updated, still in version 1(non trait system). And thing app was already updated to version 2 and firmware version of the thing was already updated by thing app. 
+
+In example system, the mobile app was not updated, still in version 1(non trait system). And thing app was already updated to version 2 and updated firmware version of the thing. 
 
 - send command from mobile app
 
-  Command sent from mobile app was without trait alias. 
+  Command sent from mobile app was without trait alias, serve would return error.
 
   ```
 var actions = [{"setPresetTemperature": 27}];
@@ -274,7 +281,7 @@ api.postNewCommand(request).then(function(command) {
 
 - send command trigger from mobile app
 
-  Command and condition in trigger were without trait.
+  Command and condition in trigger were without trait, server would return error.
 
   ```
 var actions = [{"setPresetTemperature": 27}];
@@ -304,7 +311,7 @@ It is fine in this case.
 
 #### 1.2.3 Mobile app updated, firmware version of thing is not updated
 
-Mobile app was updated, so command and trigger using trait format. The firmware version of thing must be updated after onboard thing by mobile app( SDK doesn't take care automatically update of thing, since the firmware version is string, which is difficult to judge which is version is earlier or later. Should take care by developer). But for some reasons, the new version of mobile app didn't update the firmware version of existing thing from neither mobile app nor thing app.
+Mobile app was updated, so command and trigger using trait format. The firmware version of thing should be updated after onboard thing by mobile app( Since the firmware version is string, which is difficult to judge which is version is earlier or later. Mobile app should take care it). But for some reasons, the new version of mobile app didn't update the firmware version of existing thing from neither mobile app nor thing app.
 
 - send command from mobile app
 
