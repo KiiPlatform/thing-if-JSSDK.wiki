@@ -720,5 +720,5 @@ Same as 2.2.3.
 #### 3.2.4 Mobile app updated, and firmware version of thing updated but wrong format is applied.
 Same as 1.2.4
 #### 3.2.5 Command trigged by old trigger(v3)
-If command trigged by the trigger of previous version, and contains the 3rd kind of action, the trigger will be disabled by server. 
+If after the firmware version of thing is updated to v4, commands trigged by the trigger of previous version containing the removed action(like `turnPower`). Since this kind of commands can not pass the validation of trait(like trait `AirConditioner` version 2), the trigger will be disabled by server. 
 The disabled trigger must be informed to user, when user is checking the trigger list for the status of trigger. Snippet is same as 1.2.5
