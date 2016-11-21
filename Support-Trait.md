@@ -68,7 +68,7 @@ In version 1, thingType and firmware version were not assigned to things.
 Since trait can provide better way to describe capability of thing, and can validate the actions and state in server. This system introduced trait in version 2. 
 
 ## Version 3: Add capability
-This system added new feature to enable users to set humidity of the room through air conditioner in version 3. Action `setPresetHumidity` and state `currentHumidity` were added. Mobile app add new graph for humidity: most detail graph; average humidity every fifteen minutes; max humidity every fifteen minutes; min humidity every fifteen minutes.
+This system added new feature to enable users to set humidity of the room through air conditioner in version 3. Action `setPresetHumidity` and state `currentHumidity` were added. Mobile app add new graph for humidity: most detail graph; average humidity every thirty minutes; max humidity every thirty minutes; min humidity every thirty minutes.
 
 ## Version 4: Remove capability
 For some season the system disabled the action `turnPower`, the user needs to turn on/off power manually in version 4. Action `turnPower` and state `power` were removed in this version.
@@ -422,11 +422,11 @@ Developer must update both mobile app and thing app. In the example system, when
 
 Developer updates the firmware version(`v3`), define new trait, trait version and trait alias for the thing type `MyAirCondition`. 
 
-To make humidity controlling capability reusability, developer add new trait `HumidityController` and trait version `1`
+Humidity data will be grouped by thirty minutes, so need to create a new trait for humidity `HumidityController` and trait version `1`
 
 ```javascript
 {
-      "dataGroupingInterval": "15_MINUTES",
+      "dataGroupingInterval": "30_MINUTES",
       "actions": [
         {
           "setPresetHumidity": {
@@ -557,7 +557,7 @@ In the example system of version 3, when drawing graphs for `currentHumidity`, s
 
 - draw graph to show average graph
 
-  In example system, mobile app draw graph to show average humidity in every 15 minutes.
+  In example system, mobile app draw graph to show average humidity in every thirty minutes.
 
   ```javascript
 var dateFrom // Date instance 
@@ -577,11 +577,11 @@ var api.queryStates(request).then(function(historyResults) {
   ```
 - draw graph to show max value of state graph
 
-  In example system, mobile app draw graph to show max humidity in every 15 minutes. Snippets similar to average graph, so not listed here.
+  In example system, mobile app draw graph to show max humidity in every thirty minutes. Snippets similar to average graph, so not listed here.
 
 - draw graph to show min value of state graph
 
-  In example system, mobile app draw graph to show min humidity in every 15 minutes. Snippets similar to average graph, so not listed here.
+  In example system, mobile app draw graph to show min humidity in every thirty minutes. Snippets similar to average graph, so not listed here.
 
 - draw graph to show count of state graph
 
