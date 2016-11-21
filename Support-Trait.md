@@ -574,9 +574,7 @@ Same as 1.2.4
 
 #### 2.2.5 Command trigged by old trigger(v2)
 
-When thing app is updated, and the firmware version of thing is updated. Old command trigger in version 2, if the predicate(condition satisfied or scheduled), and the command contains the removed action(list in 2.2.1) will not be sent to thing app, then server will disable this trigger. If the trigged command contains the existing action(listed in 2.2.1). The command still can be sent to thing app. 
-
- The disabled trigger must be informed to user, when user is checking the trigger list for the status of trigger. Snippet is same as 1.2.5
+If command trigged by old trigger created in version 2, since all defined actions in version2 existing in version 3, it will be fine. 
 
 ## 3 Deprecate existing capability
 
