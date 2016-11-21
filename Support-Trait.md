@@ -269,7 +269,8 @@ api.postNewCommand(request).then(function(command) {
    // Error handling
    if (err.name == ThingIF.Errors.HttpError) {
       if(err.body.errorCode == "COMMAND_TRAIT_VALIDATION") {
-        // if error contains the target firmware version, and the target firmware version number is greater than current firmware version(assumed hard coded in mobile app). Must inform user to update mobile app
+        var targetFwVersion = err.body.targetFirmwareVersion;
+        // if targetFwVersion is later than current firmware version(assumed hard coded in mobile app). Must inform user to update mobile app
       }else{
           // handle the other error
       }
