@@ -171,7 +171,7 @@ api.updateThingType("MyAirConditioner").then(function() {
 // already finished to onboard
 var traitAlias = "AirConditionerAlias";
 var actions = [{
-    traitAlias: [{
+    AirConditionerAlias: [{
         "turnPower": true
     }]
 }];
@@ -188,7 +188,7 @@ api.postNewCommand(request).then(function(command) {
 ```javascript
   var traitAlias = "AirConditionerAlias";
   var actions = [{
-      traitAlias: [{
+      AirConditionerAlias: [{
           "setPresetTemperature": 25
       }]
   }];
@@ -561,7 +561,7 @@ api.updateFirmwareVersion("v3").then(function() {
 // already finished to onboard
 var traitAlias = "HumidityAlias";
 var actions = [{
-    traitAlias: [{
+    AirConditionerAlias: [{
         "setPresetHumidity": 50
     }]
 }];
@@ -579,7 +579,7 @@ api.postNewCommand(request).then(function(command) {
   var airConditionerAlias = "AirConditionerAlias";
   var humidityAlias = "HumidityAlias";
   var humidityActions = {
-      humidityAlias: [{
+      HumidityAlias: [{
           "setPresetHumidity": 50
       }]
   };
@@ -730,7 +730,7 @@ The firmware version of thing must be updated after onboard thing by mobile app(
 // already finished to onboard
 var traitAlias = "HumidityAlias";
 var actions = [{
-    traitAlias: [{
+    HumidityAlias: [{
         "setPresetHumidity": 50
     }]
 }];
@@ -852,7 +852,7 @@ The command sent to thing, must not contain removed actions.
 // already finished to onboard
 var traitAlias = "HumidityAlias";
 var actions = [{
-    traitAlias: [{
+    HumidityAlias: [{
         "setPresetHumidity": 50
     }]
 }];
@@ -871,7 +871,7 @@ Trigger must not neither contain removed actions in command nor contain deleted 
 ```javascript
   var traitAlias = "AirConditionerAlias";
   var actions = [{
-      traitAlias: [{
+      AirConditionerAlias: [{
           "setPresetTemperature": 25
       }]
   }];
@@ -929,7 +929,7 @@ The mobile app was not updated, still in version 2. And thing app was already up
   ```javascript
 var airConditionerAlias = "AirConditionerAlias";
 var actions = {
-    airConditionerAlias: [{
+    AirConditionerAlias: [{
         "turnPower": false
     }]
 };
@@ -956,7 +956,7 @@ api.postNewCommand(request).then(function(command) {}).catch(function(err) {
   ```javascript
   var traitAlias = "AirConditionerAlias";
   var actions = [{
-      traitAlias: [{
+      AirConditionerAlias: [{
           "turnPower": false
       }]
   }];
