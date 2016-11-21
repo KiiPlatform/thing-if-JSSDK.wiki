@@ -22,7 +22,7 @@ This document lists usages of SDK for supporting trait based on use cases. An ex
         * [1.2.1 Mobile App not updated, firmware version of thing updated(by thing app)](#121-mobile-app-not-updated-firmware-version-of-thing-updatedby-thing-app)
         * [1.2.2 Mobile app not update, thing app is not updated.](#122-mobile-app-not-update-thing-app-is-not-updated)
         * [1.2.3 Mobile app updated, firmware version of thing is not updated](#123-mobile-app-updated-firmware-version-of-thing-is-not-updated)
-        * [1.2.4 Mobile app updated, firmware version of thing updated](#124-mobile-app-updated-firmware-version-of-thing-updated)
+        * [1.2.4 Mobile app updated, and firmware version of thing updated but wrong format is applied.](#124-mobile-app-updated-and-firmware-version-of-thing-updated-but-wrong-format-is-applied)
         * [1.2.5 Command trigged by old trigger(v1)](#125-command-trigged-by-old-triggerv1)
     * [2 Update Firmware Version](#2-update-firmware-version)
       * [2.1 Expected Usage](#21-expected-usage)
@@ -37,7 +37,7 @@ This document lists usages of SDK for supporting trait based on use cases. An ex
         * [2.2.1 Mobile App not updated, firmware version of thing updated(by thing app)](#221-mobile-app-not-updated-firmware-version-of-thing-updatedby-thing-app)
         * [2.2.2 Mobile app not update, thing app is not updated](#222-mobile-app-not-update-thing-app-is-not-updated)
         * [2.2.3 Mobile app updated, firmware version of thing is not updated](#223-mobile-app-updated-firmware-version-of-thing-is-not-updated)
-        * [2.2.4 Mobile app updated, firmware version of thing updated](#224-mobile-app-updated-firmware-version-of-thing-updated)
+        * [2.2.4 Mobile app updated, and firmware version of thing updated but wrong format is applied.](#224-mobile-app-updated-and-firmware-version-of-thing-updated-but-wrong-format-is-applied)
         * [2.2.5 Command trigged by old trigger(v2)](#225-command-trigged-by-old-triggerv2)
     * [3 Deprecate existing capability](#3-deprecate-existing-capability)
       * [3.1 Expected Usage](#31-expected-usage)
@@ -51,7 +51,7 @@ This document lists usages of SDK for supporting trait based on use cases. An ex
         * [3.2.1 Mobile App not updated, firmware version of thing updated(by thing app)](#321-mobile-app-not-updated-firmware-version-of-thing-updatedby-thing-app)
         * [3.2.2 Mobile app not update, thing app is not updated](#322-mobile-app-not-update-thing-app-is-not-updated)
         * [3.2.3 Mobile app updated, firmware version of thing is not updated](#323-mobile-app-updated-firmware-version-of-thing-is-not-updated)
-        * [3.2.4 Mobile app updated, firmware version of thing updated](#324-mobile-app-updated-firmware-version-of-thing-updated)
+        * [3.2.4 Mobile app updated, and firmware version of thing updated but wrong format is applied.](#324-mobile-app-updated-and-firmware-version-of-thing-updated-but-wrong-format-is-applied)
         * [3.2.5 Command trigged by old trigger(v3)](#325-command-trigged-by-old-triggerv3)
 
 # Example System
@@ -326,7 +326,7 @@ Mobile app was updated, so command and trigger using trait format. The firmware 
 
   Trait alias is contained in clause and command, server will response error if the target thing is not configured with trait alias. Mobile app must recognise this error and perform update of thing type and firmware version.
 
-#### 1.2.4 Mobile app updated, firmware version of thing updated
+#### 1.2.4 Mobile app updated, and firmware version of thing updated but wrong format is applied.
 
 Following cases can cause error: 
 - Send command with invalid alias
@@ -568,7 +568,7 @@ api.postNewCommand(request).then(function(command) {
   As list in 2.2.1, there are 3 possibility for state/action in condition in new firmware version. And because mobile app is already updated. So if the action/action in command/condition include 2nd kind of action, the server must response error. 
  Mobile app must recognise this error and perform update of thing type and firmware version.
 
-#### 2.2.4 Mobile app updated, firmware version of thing updated
+#### 2.2.4 Mobile app updated, and firmware version of thing updated but wrong format is applied.
 
 Same as 1.2.4
 
@@ -717,7 +717,7 @@ It is fine in this case.
 
 #### 3.2.3 Mobile app updated, firmware version of thing is not updated
 Same as 2.2.3. 
-#### 3.2.4 Mobile app updated, firmware version of thing updated
+#### 3.2.4 Mobile app updated, and firmware version of thing updated but wrong format is applied.
 Same as 1.2.4
 #### 3.2.5 Command trigged by old trigger(v3)
 If command trigged by the trigger of previous version, and contains the 3rd kind of action, the trigger will be disabled by server. 
