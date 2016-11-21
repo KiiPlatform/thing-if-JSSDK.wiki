@@ -153,7 +153,7 @@ api.onboardWithVendorThingID(request).then(function(result) {
 
 #### 1.1.3 Update thing type and firmware version for thing
 
-For the things which were onboarded once in old system, need to involve this step to update their thingType and firmwareVersion to start using trait. This step is not needed for new thing, which was already onboarded with new thingType and firmwareVersion. 
+For the things which were onboarded once in old system, need to involve this step to update their thingType and firmwareVersion to start using trait. This step is not needed for new thing.
 
 ```javascript
 api.updateThingType("MyAirConditioner").then(function() {
@@ -474,6 +474,7 @@ api.onboardWithVendorThingID(request).then(function(result) {
 ```
 
 #### 2.1.3 Update firmware version using SDK
+For those thing, which were onboarded once in old system, must update firmware version separately.
 
 ```javascript
 api.updateFirmwareVersion("v3").then(function() {
