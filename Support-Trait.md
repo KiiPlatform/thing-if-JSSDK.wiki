@@ -383,11 +383,53 @@ Mobile app was updated, so command and trigger using trait format. The firmware 
 - send command from mobile app
 
   Since the `Content-Type` header of trait command is `application/vnd.kii.CommandCreationRequest+json`, which require validation from defined, server will response error if the thing is not assigned with thingType, firmware version and trait. Mobile app must recognise this error and perform update of thing type and firmware version.
+
+  ```javascript
+
+// already finished to onboard
+var actions = [{
+   "AirConditionerAlias": [{
+        "turnPower": true
+    }]
+}];
+var request = new ThingIF.PostCommandRequest(actions);
+api.postNewCommand(request).then(function(command) {
+}).catch(function(err) {
+    if (err.body.errorCode == "THING_WITHOUT_THING_TYPE") {
+      // then the firmware version of thing must not be updated yet.
+    }
+});
+  ```
     
 - send command trigger from mobile app
 
   Trait alias is contained in clause and command, server will response error if the target thing is not configured with trait alias. Mobile app must recognise this error and perform update of thing type and firmware version.
 
+  ```javascript
+  var traitAlias = "AirConditionerAlias";
+  var actions = [{
+      AirConditionerAlias: [{
+          "setPresetTemperature": 25
+      }]
+  }];
+  var condition = new ThingIF.Condition(
+      new ThingIF.GreaterThan("currentTemperature", 30, traitAlias));
+  var statePredicate = new ThingIF.StatePredicate(
+      condition,
+      ThingIF.TriggersWhen.CONDITION_CHANGED);
+  var triggerCommandObject = new ThingIF.TriggerCommandObject(actions);
+  var request = new ThingIF.PostCommandTriggerRequest(
+      triggerCommandObject,
+      statePredicate);
+  api.postCommandTrigger(request).then(function(trigger) {
+  }).catch(function(err) {
+      if (err.body.errorCode == "STATE_PREDICATE_TRAIT_VALIDATION" && 
+          err.body.targetFirmwareVersion == null) {
+      // then the firmware version of thing must not be updated yet.
+      // must update firmware version of thing.
+    }
+  });
+  ```
 #### 1.2.4 Mobile app updated, and firmware version of thing updated but wrong format is applied.
 
 Following cases can cause error: 
