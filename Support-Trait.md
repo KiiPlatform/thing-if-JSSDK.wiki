@@ -124,7 +124,7 @@ Then defined a trait alias `AirConditionerAlias` with thing type `MyAirCondition
 #### 1.1.2 Onboarding
 The thingType and firmwareVersion past to onboarding function, only affect the new thing. For the thing which were onboarded once in old system, can not change thingType and firmwareVersion during onboarding. 
 
-```
+```javascript
 var owner = new ThingIF.TypedID(ThingIF.Types.User, "your user id");
 var app = new ThingIF.App("your appID", "your app key", ThingIF.Site.US);
 var api = new ThingIF.ThingIFAPI(owner, "your user's access token", app);
@@ -142,7 +142,7 @@ api.onboardWithVendorThingID(request).then(function(result){
 
 For the things which were onboarded once in old system, need to involve this step to update their thingType and firmwareVersion to start using trait. This step is not needed for new thing, which was already onboarded with new thingType and firmwareVersion. 
 
-```
+```javascript
 api.updateThingType("MyAirConditioner").then(function(){
   return api.updateFirmwareVersion("v2");
 }).then(function(){
@@ -154,7 +154,7 @@ api.updateThingType("MyAirConditioner").then(function(){
 
 #### 1.1.4 Send command
 
-```
+```javascript
 // already finished to onboard
 var traitAlias = "AirConditionerAlias";
 var actions = [{traitAlias: [{"turnPower": true}]}];
@@ -168,7 +168,7 @@ api.postNewCommand(request).then(function(command) {
 
 #### 1.1.5 Create Trigger
 
-```
+```javascript
   var traitAlias = "AirConditionerAlias";
   var actions = [{traitAlias: [{"setPresetTemperature": 25}]}];
   var condition = new ThingIF.Condition(new ThingIF.GreaterThan("currentTemperature", 30, traitAlias));
@@ -188,7 +188,7 @@ In server, the history state is stored in different time series bucket with the 
 
 In example system, in version 1, there were a lot of history states stored in server, so also need to combine these datas with the ones updated in new version.
 
-```
+```javascript
 var dateFrom // Date instance 
 var dateTo // Date instance
 var timeRange = new ThingIF.TimeRange(dateFrom, dateTo);
@@ -215,7 +215,7 @@ Aggregation method(MAX, MIN, COUNT, MEAN, SUM) can be applied to grouped history
 
   In example system, mobile app draw graph to show average temperature in every 15 minutes. Also need to combine states of version 1 with new version's. 
 
-  ```
+  ```javascript
 var dateFrom // Date instance 
 var dateTo // Date instance
 var timeRange = new ThingIF.TimeRange(dateFrom, dateTo);
@@ -261,7 +261,7 @@ In example system, the mobile app was not updated, still in version 1(non trait 
 
   Command sent from mobile app was without trait alias, serve would return error.
 
-  ```
+  ```javascript
 var actions = [{"setPresetTemperature": 27}];
 var request = new ThingIF.PostCommandRequest(actions);
 api.postNewCommand(request).then(function(command) {
@@ -283,7 +283,7 @@ api.postNewCommand(request).then(function(command) {
 
   Command and condition in trigger were without trait, server would return error.
 
-  ```
+  ```javascript
 var actions = [{"setPresetTemperature": 27}];
 var clause = new ThingIF.Clause.GreaterThan("currentTemperature": 27);
 var condition = new ThingIF.Condition(clause);
@@ -335,7 +335,7 @@ Following cases can cause error:
 
 When thing app is updated, and the firmware version of thing is updated. Old command trigger in version 1, if the predicate(condition satisfied or scheduled), the command will not be sent to thing app, since the command format is invalid(without trait alias), then server will disable this trigger. The disabled trigger must be informed to user, when user is checking the trigger list for the status of trigger. 
 
-```
+```javascript
 api.listTriggers().then(function(queryResult){
    var triggers = queryResult.results;
    for(var i in triggers) {
@@ -357,7 +357,7 @@ Developer updates the firmware version(`v3`), define new trait, trait version an
 
 To make humidity controlling capability reusability, developer add new trait `HumidityController` and trait version `1`
 
-```
+```javascript
 {
       "dataGroupingInterval": "15_MINUTES",
       "actions": [
@@ -391,7 +391,7 @@ Developer defined trait alias `AirConditionerAlias` with trait `AirConditioner`,
 
 #### 2.1.2 Onboarding
 The thingType and firmwareVersion past to onboarding function, only affect the new thing. For the thing which were onboarded once in old system, can not change thingType and firmwareVersion during onboarding. 
-```
+```javascript
 var owner = new ThingIF.TypedID(ThingIF.Types.User, "your user id");
 var app = new ThingIF.App("your appID", "your app key", ThingIF.Site.US);
 var api = new ThingIF.ThingIFAPI(owner, "your user's access token", app);
@@ -407,7 +407,7 @@ api.onboardWithVendorThingID(request).then(function(result){
 
 #### 2.1.3 Update firmware version using SDK
 
-```
+```javascript
 api.updateFirmwareVersion("v3").then(function(){
   // Do something
 }).catch(function(error) {
@@ -417,7 +417,7 @@ api.updateFirmwareVersion("v3").then(function(){
 
 #### 2.1.4 send command with new trait
 
-```
+```javascript
 // already finished to onboard
 var traitAlias = "HumidityAlias";
 var actions = [{traitAlias: [{"setPresetHumidity":50}]}];
@@ -431,7 +431,7 @@ api.postNewCommand(request).then(function(command) {
 
 #### 2.1.5 Create trigger with new trait
 
-```
+```javascript
   var airConditionerAlias = "AirConditionerAlias";
   var humidityAlias = "HumidityAlias";
   var humidityActions = {humidityAlias: [{"setPresetHumidity": 50}]};
@@ -455,7 +455,7 @@ This use case shows querying trait enabled state.
 
 In the example system of version 3, when drawing graphs for `currentHumidity`, since this state was added in trait enabled version. Not need to query non trait history state for it. In version 3, still need to query state of `currentTemperature`, it is same as 1.1.6. The following snippet only shows query history state of `currentHumidity`. 
 
-```
+```javascript
 var dateFrom // Date instance 
 var dateTo // Date instance
 var timeRange = new ThingIF.TimeRange(dateFrom, dateTo);
@@ -478,7 +478,7 @@ In the example system of version 3, when drawing graphs for `currentHumidity`, s
 
   In example system, mobile app draw graph to show average humidity in every 15 minutes.
 
-  ```
+  ```javascript
 var dateFrom // Date instance 
 var dateTo // Date instance
 var timeRange = new ThingIF.TimeRange(dateFrom, dateTo);
@@ -542,7 +542,7 @@ The firmware version of thing must be updated after onboard thing by mobile app(
 
   As list in 2.2.1, there are 3 possibility for action in new firmware version. And because mobile app is already updated. So if the action in command include 2nd kind of action, the server must response error. 
 
-  ```
+  ```javascript
 // already finished to onboard
 var traitAlias = "HumidityAlias";
 var actions = [{traitAlias: [{"setPresetHumidity":50}]}];
@@ -582,7 +582,7 @@ Like version 4 in example system.
 #### 3.1.1 Remove action from trait in new trait version
 
 Define trait version `2` for trait `AirConditioner`
-```
+```javascrpit
 {
       "dataGroupingInterval": "15_MINUTES",
       "actions": [
