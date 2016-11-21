@@ -57,6 +57,7 @@ The example used in this documentation is an air conditioner system under the ho
 
 ## Version 1: Non-trait based system
 This system was developed without trait in version 1. In this version, mobile app can send command `turnPower` and/or `setPresetTemperature` to air conditioner. The state of air conditioner has `power`, and `currentTemperature`. The mobile app retrieves history states of temperature and show it in different graphs: most detailed graph; average temperature every fifteen minutes graph; max temperature every fifteen minutes graph; min temperature every fifteen minutes graph. 
+In version 1, thingType and firmware version were not assigned to things.
 
 ## Version 2: Introduce trait and firmware version
 Since trait can provide better way to describe capability of thing, and can validate the actions and state in server. This system introduced trait in version 2. 
