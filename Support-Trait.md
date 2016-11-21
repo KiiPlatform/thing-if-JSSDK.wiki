@@ -81,7 +81,7 @@ In the example system version 2, developer defined thing type `MyAirConditioner`
 
 Then defined trait `AirConditioner` and trait version `1`, with the following actions and states 
 
-```
+```javascript
 {
       "dataGroupingInterval": "15_MINUTES",
       "actions": [
