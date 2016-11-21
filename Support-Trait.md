@@ -18,6 +18,7 @@ This document lists usages of SDK for supporting trait based on use cases. An ex
         * [1.1.5 Create Trigger](#115-create-trigger)
         * [1.1.6 Query all ungrouped history state to draw most detailed graph](#116-query-all-ungrouped-history-state-to-draw-most-detailed-graph)
         * [1.1.7 Query all grouped history states to draw other graphs](#117-query-all-grouped-history-states-to-draw-other-graphs)
+        * [1.1.8 Fetch current state](#118-fetch-current-state)
       * [1.2 Unexpected Usage](#12-unexpected-usage)
         * [1.2.1 Mobile App not updated, firmware version of thing updated(by thing app)](#121-mobile-app-not-updated-firmware-version-of-thing-updatedby-thing-app)
         * [1.2.2 Mobile app not update, thing app is not updated.](#122-mobile-app-not-update-thing-app-is-not-updated)
@@ -33,6 +34,7 @@ This document lists usages of SDK for supporting trait based on use cases. An ex
         * [2.1.5 Create trigger with new trait](#215-create-trigger-with-new-trait)
         * [2.1.6 Query all ungrouped history state to draw most detailed graph](#216-query-all-ungrouped-history-state-to-draw-most-detailed-graph)
         * [2.1.7 Query all grouped history states to draw other graphs](#217-query-all-grouped-history-states-to-draw-other-graphs)
+        * [2.1.8 Fetch current state](#218-fetch-current-state)
       * [2.2 Unexpected Usage](#22-unexpected-usage)
         * [2.2.1 Mobile App not updated, firmware version of thing updated(by thing app)](#221-mobile-app-not-updated-firmware-version-of-thing-updatedby-thing-app)
         * [2.2.2 Mobile app not update, thing app is not updated](#222-mobile-app-not-update-thing-app-is-not-updated)
@@ -47,6 +49,7 @@ This document lists usages of SDK for supporting trait based on use cases. An ex
         * [3.1.4 Update firmware version using SDK](#314-update-firmware-version-using-sdk)
         * [3.1.5 Send command](#315-send-command)
         * [3.1.6 Create trigger](#316-create-trigger)
+        * [3.1.7 Fetch current state](#317-fetch-current-state)
       * [3.2 Unexpected Usage](#32-unexpected-usage)
         * [3.2.1 Mobile App not updated, firmware version of thing updated(by thing app)](#321-mobile-app-not-updated-firmware-version-of-thing-updatedby-thing-app)
         * [3.2.2 Mobile app not update, thing app is not updated](#322-mobile-app-not-update-thing-app-is-not-updated)
@@ -253,6 +256,31 @@ var api.queryStates(request1).then(function(historyResults){
 - draw graph to show sum of value of states graph
 
   In example system, SUM aggregation is not used. For the system may need to use this aggregation, the snippet is similar to average graph.
+
+#### 1.1.8 Fetch current state
+
+It is common to periodically fetch current state of thing to show status of device to user. 
+
+There 3 possibilities of state: empty state if the thing never update yet; old format if thing doesn't update state after the thing app was updated; new format if the thing updated its state after thing app was updated. 
+
+In version 2 of example system, old format state is without trait, and new format state is trait formatted. Version should check the format after fetch the state. 
+
+```javascript
+api.getState().then(function(state){
+  var alias = "AirConditionerAlias";
+  if(Object.keys(state).length == 0) {
+    // handle empty state 
+  }else if(state.hasOwnProperty(alias)) { 
+    // state like {"AirConditionerAlias": [{"power": true}, {"currentTemperature": 30}]}
+    // handle trait format state
+  }else { // state like {"power": true, "currentTemperature": 30}
+    // handle non trait format state
+  }
+}).catch(function(err){
+  //handle error
+});
+
+``` 
 
 ### 1.2 Unexpected usage
 
@@ -513,6 +541,35 @@ var api.queryStates(request).then(function(historyResults){
 
   In example system, SUM aggregation is not used. For the system may need to use this aggregation, the snippet is similar to average graph.
 
+#### 2.1.8 Fetch current state
+
+It is common to periodically fetch current state of thing to show status of device to user. 
+
+There 3 possibilities of state as listed in 1.1.8. 
+
+In version 3 of example system, for the state from earlier version system, possible from version 1(non trait format), version 2(trait format). The following snippet is for version 3 in example system. 
+```javascript
+api.getState().then(function(state){
+  var airConditionerAlias = "AirConditionerAlias";
+  var humidityControllerAlias = "HumidityControllerAlias";
+  if(Object.keys(state).length == 0) {
+    // handle empty state 
+  }else if(state.hasOwnProperty(airConditionerAlias)) { 
+    // handle power or temperature
+    var power = state[airConditionerAlias]["power"];
+    var temperature = state[airConditionerAlias]["currentTemperature"];
+  }else if(state.hasOwnProperty(humidityControllerAlias)) {
+    // handle humidity
+    var humidity = state[humidityControllerAlias]["currentHumidity"];
+  }else { // state of version 1 like {"power": true, "currentTemperature": 30}
+    // handle non trait format state
+  }
+}).catch(function(err){
+  //handle error
+});
+
+``` 
+
 ### 2.2 Unexpected usage
 
 #### 2.2.1 Mobile App not updated, firmware version of thing updated(by thing app).
@@ -692,7 +749,33 @@ Trigger must not neither contain removed actions in command nor contain deleted 
     // Error handling
   });
 ```
+#### 3.1.7 Fetch current state
 
+It is common to periodically fetch current state of thing to show status of device to user. 
+
+There 3 possibilities of state as listed in 1.1.8. 
+
+In version 4 of example system, for the state from earlier version system, possible from version 1(non trait format), version 2/3(trait format). The following snippet is for version 4 in example system. 
+```javascript
+api.getState().then(function(state){
+  var airConditionerAlias = "AirConditionerAlias";
+  var humidityControllerAlias = "HumidityControllerAlias";
+  if(Object.keys(state).length == 0) {
+    // handle empty state 
+  }else if(state.hasOwnProperty(airConditionerAlias)) { 
+    // handle temperature
+    var temperature = state[airConditionerAlias]["currentTemperature"];
+  }else if(state.hasOwnProperty(humidityControllerAlias)) {
+    // handle humidity
+    var humidity = state[humidityControllerAlias]["currentHumidity"];
+  }else { // state of version 1 like {"power": true, "currentTemperature": 30}
+    // handle non trait format state
+  }
+}).catch(function(err){
+  //handle error
+});
+
+``` 
 ### 3.2 Unexpected usage
 #### 3.2.1 Mobile App not updated, firmware version of thing updated(by thing app).
 
