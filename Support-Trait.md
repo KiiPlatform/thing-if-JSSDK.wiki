@@ -630,9 +630,68 @@ Define firmware version `v4`.
 Define trait alias `AirConditionerAlias` with firmware version `v4`, trait `AirConditioner`, and trait version `2`
 Define trait alias `HumidityAlias` with firmware version `v4`, trait `HumidityTrait`, and trait version `1`
 
-#### 3.1.3 Send command
+#### 3.1.3 Onboarding
 
-#### 3.1.4 Create trigger
+The thingType and firmwareVersion past to onboarding function, only affect the new thing. For the thing which were onboarded once in old system, can not change thingType and firmwareVersion during onboarding. 
+```javascript
+var owner = new ThingIF.TypedID(ThingIF.Types.User, "your user id");
+var app = new ThingIF.App("your appID", "your app key", ThingIF.Site.US);
+var api = new ThingIF.ThingIFAPI(owner, "your user's access token", app);
+var vendorThingID = "your thing's vendor thing ID";
+var password = "your thing's password";
+var request = new ThingIF.OnboardWithVendorThingIDRequest(vendorThingID, password, owner, "MyAirConditioner", null, "v4");
+api.onboardWithVendorThingID(request).then(function(result){
+  // handle the result
+}).catch(function(err){
+  // handle the err
+})
+```
+
+#### 3.1.4 Update firmware version using SDK
+
+For those thing, which were onboarded once in old system, must update firmware version separately.
+
+```javascript
+api.updateFirmwareVersion("v4").then(function(){
+  // Do something
+}).catch(function(error) {
+  // handle error
+})
+```
+#### 3.1.5 Send command
+
+The command sent to thing, must not contain removed actions. 
+
+```javascript
+
+// already finished to onboard
+var traitAlias = "HumidityAlias";
+var actions = [{traitAlias: [{"setPresetHumidity":50}]}];
+var request = new ThingIF.PostCommandRequest(actions);
+api.postNewCommand(request).then(function(command) {
+   // Do something
+}).catch(function(err){
+   // Error handling
+});
+```
+
+#### 3.1.6 Create trigger
+
+Trigger must not neither contain removed actions in command nor contain deleted states in the condition. 
+
+```javascript
+  var traitAlias = "AirConditionerAlias";
+  var actions = [{traitAlias: [{"setPresetTemperature": 25}]}];
+  var condition = new ThingIF.Condition(new ThingIF.GreaterThan("currentTemperature", 30, traitAlias));
+  var statePredicate = new ThingIF.StatePredicate(condition, ThingIF.TriggersWhen.CONDITION_CHANGED);
+  var triggerCommandObject = new ThingIF.TriggerCommandObject(actions);
+  var request = new ThingIF.PostCommandTriggerRequest(triggerCommandObject, statePredicate);
+  api.postCommandTrigger(request).then(function(trigger) {
+    // Do something
+  }).catch(function(err){
+    // Error handling
+  });
+```
 
 ### 3.2 Unexpected usage
 #### 3.2.1 Mobile App not updated, firmware version of thing updated(by thing app).
