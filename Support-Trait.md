@@ -479,7 +479,11 @@ api.listTriggers().then(function(queryResult) {
     for (var i in triggers) {
         var trigger = triggers[i];
         if (trigger.disabled) {
-            //Show the disabled trigger to user
+            var disabledReason = trigger.disabledReason;
+            if (disabledReason == "COMMAND_TRAIT_VALIDATION") {
+                 // Then the reason must be caused the old trigger,
+                 // inform user to modified trigger 
+            }
         }
     }
 });
