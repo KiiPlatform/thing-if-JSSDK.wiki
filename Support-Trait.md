@@ -698,19 +698,56 @@ Trigger must not neither contain removed actions in command nor contain deleted 
 ### 3.2 Unexpected usage
 #### 3.2.1 Mobile App not updated, firmware version of thing updated(by thing app).
 
-The mobile app was not updated, still in version 2(non trait system). And thing app was already updated to version 3 and firmware version of the thing was already updated by thing app. 
+The mobile app was not updated, still in version 2. And thing app was already updated to version 3 and firmware version of the thing was already updated by thing app. 
 
 - send command from mobile app
 
-  As listed in 2.2.1, there are 3 kinds of actions, in the example system. If command only contain 1st kind of action, it will be fine.  
+  As listed in 2.2.1, there are 3 kinds of actions, in the example system. If command only contain existing actions, it will be fine.  
 
-  If mobile app send command container the 3rd action, server will response error. Mobile app must recognise this error, and inform user to update the mobile app. 
+  If mobile app send command container the removed action, server will response error. Mobile app must recognise this error, and inform user to update the mobile app. The following snippet is for this case:
 
+  ```javascript
+var airConditionerAlias = "AirConditionerAlias";
+var actions = {airConditionerAlias: [{"turnPower": false}]};
+
+var request = new ThingIF.PostCommandRequest(actions);
+api.postNewCommand(request).then(function(command) {
+}).catch(function(err){
+  if(err.body.errorCode == "COMMAND_TRAIT_VALIDATION") {
+    var targetFirmwareVersion = err.body.targetFirmwareVersion; // should be v3
+    // targetFirmwareVersion is later than the firmware version of mobile app (assume mobile app hard coded the firmware version, can be used for check). Must inform user to update mobile app.
+  }else{
+    // handle the error
+  }
+});
+
+  ```
 - send command trigger from mobile app
   
-  If mobile app send trigger only contains 1st kind of action/state, it will be fine. 
+  If mobile app send trigger only contains existing of action/state, it will be fine. 
 
-  If mobile app send trigger contains 3rd kind of action/state, server will response error. Mobile app must recognise this error, and inform user to update the mobile app. 
+  If mobile app send trigger contains removed action/state, server will response error. Mobile app must recognise this error, and inform user to update the mobile app. The following snippet is for this case:
+
+  ```javascript
+  var traitAlias = "AirConditionerAlias";
+  var actions = [{traitAlias: [{"turnPower": false}]}];
+  var clause1 = new ThingIF.GreaterThan("currentTemperature", 20, traitAlias);
+  var clause2 = new ThingIF.LessThan("currentTemperature", 26, traitAlias)
+  var condition = new ThingIF.Condition(new ThingIF.And(clause1, clause2));
+  var statePredicate = new ThingIF.StatePredicate(condition, ThingIF.TriggersWhen.CONDITION_TRUE);
+  var triggerCommandObject = new ThingIF.TriggerCommandObject(actions);
+  var request = new ThingIF.PostCommandTriggerRequest(triggerCommandObject, statePredicate);
+  api.postCommandTrigger(request).then(function(trigger) {
+  }).catch(function(err){
+    if(err.body.errorCode == "COMMAND_TRAIT_VALIDATION") {
+      var targetFirmwareVersion = err.body.targetFirmwareVersion; // should be v3
+      // targetFirmwareVersion is later than the firmware version of mobile app (assume mobile app hard coded the firmware version, can be used for check). Must inform user to update mobile app.
+    }else{
+     // handle the error
+   }
+
+  });
+  ```
   
 #### 3.2.2 Mobile app not update, thing app is not updated. 
 It is fine in this case. 
