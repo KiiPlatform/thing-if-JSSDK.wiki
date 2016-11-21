@@ -392,6 +392,35 @@ Mobile app was updated, so command and trigger using trait format. The firmware 
 
 Following cases can cause error: 
 - Send command with invalid alias
+
+  If invalid alias is contained in command, like not existing alias, server response error. 
+
+  ```
+// already finished to onboard
+var traitAlias = "NotExistingAlias";
+var actions = [{
+    traitAlias: [{
+        "turnPower": true
+    }]
+}];
+var request = new ThingIF.PostCommandRequest(actions);
+api.postNewCommand(request).then(function(command) {
+}).catch(function(err) {
+    if(err.body.errorCode == "COMMAND_TRAIT_VALIDATION"){
+         var targetFirmwareVersion = err.body.targetFirmwareVersion;
+         var hardCodedFirmwareVersion // the current firmware version of mobile app
+         if (targetFirmwareVersion == hardCodedFirmwareVersion) {
+              // must be the mistake by developer, should fix the code
+         }else{
+              // if targetFirmwareVersion earlier than hardCodedFirmwareVersion
+              // must update firmwareVersion of the thing.
+
+              // if targetFirmwareVersion later than hardCodedFirmwareVersion
+              // must inform user to update mobile app
+         }
+    }
+});
+  ```
 - Send command with invalid actions
 - Create trigger with invalid alias in command
 - Create trigger with invalid actions in command
