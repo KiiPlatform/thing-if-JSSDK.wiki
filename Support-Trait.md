@@ -297,7 +297,8 @@ api.postCommandTrigger(request).then(function(trigger) {
    // Error handling
    if (err.name == ThingIF.Errors.HttpError) {
       if(err.body.errorCode == "COMMAND_TRAIT_VALIDATION") {
-        // if error contains the target firmware version, and the target firmware version number is greater than current firmware version(assume hard coded in mobile app). Inform user to execute firmware update operation
+        var targetFirmwareVersion = err.body.targetFirmwareVersion;
+        // if targetFirmwareVersion is later than current firmware version(assume hard coded in mobile app). Inform user to execute firmware update operation
       }else{
           // handle other error
       }
@@ -551,7 +552,8 @@ var request = new ThingIF.PostCommandRequest(actions);
 api.postNewCommand(request).then(function(command) {
 }).catch(function(err){
   if(err.body.errorCode == "COMMAND_TRAIT_VALIDATION") {
-    // the err.body.targetFirmwareVersion should show the non updated firmware version, should smaller than the firmware version of mobile app (assume mobile app hard coded the firmware version, can be used for check). Must call api.updateFirmwareVersion
+    var targetFirmwareVersion = err.body.targetFirmwareVersion;
+    // targetFirmwareVersion is earlier than the firmware version of mobile app (assume mobile app hard coded the firmware version, can be used for check). Must call api.updateFirmwareVersion
   }else{
     // handle the error
   }
