@@ -1,6 +1,8 @@
 Trait is introduced from version 1.0.0. 
 This document lists usages of SDK for supporting trait based on use cases. An example system is used to better understand. 
 
+The snippets follow ECMAScript 6 standard. 
+
 # Table of Contents
 
   * [Example System](#example-system)
@@ -131,12 +133,12 @@ Then defined a trait alias `AirConditionerAlias` with thing type `MyAirCondition
 The thingType and firmwareVersion past to onboarding function, only affect the new thing. For the thing which were onboarded once in old system, thingType and firmwareVersion are ignored during onboarding. 
 
 ```javascript
-var owner = new ThingIF.TypedID(ThingIF.Types.User, "your user id");
-var app = new ThingIF.App("your appID", "your app key", ThingIF.Site.US);
-var api = new ThingIF.ThingIFAPI(owner, "your user's access token", app);
-var vendorThingID = "your thing's vendor thing ID";
-var password = "your thing's password";
-var request = new ThingIF.OnboardWithVendorThingIDRequest(
+let owner = new ThingIF.TypedID(ThingIF.Types.User, "your user id");
+let app = new ThingIF.App("your appID", "your app key", ThingIF.Site.US);
+let api = new ThingIF.ThingIFAPI(owner, "your user's access token", app);
+let vendorThingID = "your thing's vendor thing ID";
+let password = "your thing's password";
+let request = new ThingIF.OnboardWithVendorThingIDRequest(
     vendorThingID,
     password,
     owner,
@@ -144,11 +146,11 @@ var request = new ThingIF.OnboardWithVendorThingIDRequest(
     null,
     "v2"
 );
-api.onboardWithVendorThingID(request).then(function(result) {
+api.onboardWithVendorThingID(request).then(result => {
     // handle the result
-}).catch(function(err) {
+}).catch(err => {
     // handle the err
-})
+});
 ```
 
 #### 1.1.3 Update thing type and firmware version for thing
@@ -156,29 +158,29 @@ api.onboardWithVendorThingID(request).then(function(result) {
 For the things which were onboarded once in old system, need to involve this step to update their thingType and firmwareVersion to start using trait. This step is not needed for new thing.
 
 ```javascript
-api.updateThingType("MyAirConditioner").then(function() {
+api.updateThingType("MyAirConditioner").then(() => {
     return api.updateFirmwareVersion("v2");
-}).then(function() {
+}).then(() => {
     // following operations 
-}).catch(function(error) {
+}).catch(error => {
     // handle error
-})
+});
 ```
 
 #### 1.1.4 Send command
 
 ```javascript
 // already finished to onboard
-var traitAlias = "AirConditionerAlias";
-var actions = [{
+let traitAlias = "AirConditionerAlias";
+let actions = [{
     AirConditionerAlias: [{
         "turnPower": true
     }]
 }];
-var request = new ThingIF.PostCommandRequest(actions);
-api.postNewCommand(request).then(function(command) {
+let request = new ThingIF.PostCommandRequest(actions);
+api.postNewCommand(request).then(command => {
     // Do something
-}).catch(function(err) {
+}).catch(err => {
     // Error handling
 });
 ```
@@ -186,24 +188,24 @@ api.postNewCommand(request).then(function(command) {
 #### 1.1.5 Create Trigger
 
 ```javascript
-var traitAlias = "AirConditionerAlias";
-var actions = [{
+let traitAlias = "AirConditionerAlias";
+let actions = [{
     AirConditionerAlias: [{
         "setPresetTemperature": 25
     }]
 }];
-var condition = new ThingIF.Condition(
+let condition = new ThingIF.Condition(
     new ThingIF.GreaterThan("currentTemperature", 30, traitAlias));
-var statePredicate = new ThingIF.StatePredicate(
+let statePredicate = new ThingIF.StatePredicate(
     condition,
     ThingIF.TriggersWhen.CONDITION_CHANGED);
-var triggerCommandObject = new ThingIF.TriggerCommandObject(actions);
-var request = new ThingIF.PostCommandTriggerRequest(
+let triggerCommandObject = new ThingIF.TriggerCommandObject(actions);
+let request = new ThingIF.PostCommandTriggerRequest(
     triggerCommandObject,
     statePredicate);
-api.postCommandTrigger(request).then(function(trigger) {
+api.postCommandTrigger(request).then(trigger => {
     // Do something
-}).catch(function(err) {
+}).catch(err => {
     // Error handling
 });
 ```
@@ -215,22 +217,22 @@ In server, the history state is stored in different time series bucket with the 
 In example system, in version 1, there were a lot of history states stored in server, so also need to combine these datas with the ones updated in new version.
 
 ```javascript
-var dateFrom // Date instance 
-var dateTo // Date instance
-var timeRange = new ThingIF.TimeRange(dateFrom, dateTo);
-var request1 = new ThingIF.QueryStateRequest(timeRange);
-var request2 = new ThingIF.QueryStateRequest(timeRange, null, null,
+let dateFrom // Date instance 
+let dateTo // Date instance
+let timeRange = new ThingIF.TimeRange(dateFrom, dateTo);
+let request1 = new ThingIF.QueryStateRequest(timeRange);
+let request2 = new ThingIF.QueryStateRequest(timeRange, null, null,
     "AirConditionerAlias")
-var historyStatesV1 = null;
+let historyStatesV1 = null;
 
 // query history state of version 1
-var api.queryStates(request1).then(function(historyResults) {
+api.queryStates(request1).then(historyResults => {
     historyStatesV1 = historyResults.getResults();
     // query history state of version 2
     return api.queryStates(request2);
-}).then(function(historyResultsV2) { // history state of version 2
+}).then(historyResultsV2 => { // history state of version 2
     // combine historyResultsV2 with historyStatesV1
-}).catch(function(err) {
+}).catch(err => {
     // handle the error
 });
 ```
@@ -243,24 +245,24 @@ Aggregation method(MAX, MIN, COUNT, MEAN, SUM) can be applied to grouped history
   In example system, mobile app draw graph to show average temperature in every 15 minutes. Also need to combine states of version 1 with new version's. 
 
 ```javascript
-var dateFrom // Date instance 
-var dateTo // Date instance
-var timeRange = new ThingIF.TimeRange(dateFrom, dateTo);
-var aggregation = new ThingIF.Aggregation(ThingIF.AggregationType.MEAN,
+let dateFrom // Date instance 
+let dateTo // Date instance
+let timeRange = new ThingIF.TimeRange(dateFrom, dateTo);
+let aggregation = new ThingIF.Aggregation(ThingIF.AggregationType.MEAN,
     "average", "currentTemperature", "integer");
-var request1 = new ThingIF.QueryStateRequest(timeRange, true, aggregation)
-var request2 = new ThingIF.QueryStateRequest(timeRange, true, aggregation,
+let request1 = new ThingIF.QueryStateRequest(timeRange, true, aggregation)
+let request2 = new ThingIF.QueryStateRequest(timeRange, true, aggregation,
     "AirConditionerAlias")
-var historyStatesV1 = null;
+let historyStatesV1 = null;
 
 // query history state of version 1
-var api.queryStates(request1).then(function(historyResults) {
+api.queryStates(request1).then(historyResults => {
     historyStatesV1 = historyResults.getResults();
     // query history state of version 2
     return api.queryStates(request2);
-}).then(function(historyResultsV2) { // history state of version 2
+}).then(historyResultsV2 => { // history state of version 2
     // combine historyResultsV2 with historyStatesV1
-}).catch(function(err) {
+}).catch(err => {
     // handle the error
 });
 ```
@@ -289,18 +291,18 @@ It is common to periodically fetch current states of thing to show status of dev
   Call `api.getState` without providing any parameter, the response state can have 3 possibilities of state: empty state if the thing never update yet; old format if thing doesn't update state after the thing app was updated; new format if the thing updated its state after thing app was updated. Need to handle the different format. 
 
 ```javascript
-api.getState().then(function(state) {
-    var alias = "AirConditionerAlias";
+api.getState().then(state => {
+    let alias = "AirConditionerAlias";
     if (Object.keys(state).length == 0) {
         // handle empty state 
     } else if (state.hasOwnProperty(alias)) {
         // handle power/temperature
-        var power = state[alias]["power"];
-        var temperature = state[alias]["currentTemperature"];
+        let power = state[alias]["power"];
+        let temperature = state[alias]["currentTemperature"];
     } else { // state like {"power": true, "currentTemperature": 30}
         // handle non trait format state
     }
-}).catch(function(err) {
+}).catch(err => {
     //handle error
 });
 
@@ -312,15 +314,15 @@ api.getState().then(function(state) {
   
 ```javascript
 
-api.getState("AirConditionerAlias").then(function(state) {
+api.getState("AirConditionerAlias").then(state => {
     if (Object.keys(state).length == 0) {
         // handle empty state 
     } else {
         // handle power/temperature
-        var power = state["power"];
-        var temperature = state["currentTemperature"];
+        let power = state["power"];
+        let temperature = state["currentTemperature"];
     }
-}).catch(function(err) {
+}).catch(err => {
     //handle error
 });
 ```
@@ -335,15 +337,15 @@ In example system, the mobile app was not updated, still in version 1(non trait 
   Command sent from mobile app was without trait alias, server would return error.
 
 ```javascript
-var actions = [{
+let actions = [{
     "setPresetTemperature": 27
 }];
-var request = new ThingIF.PostCommandRequest(actions);
-api.postNewCommand(request).then(function(command) {}).catch(function(err) {
+let request = new ThingIF.PostCommandRequest(actions);
+api.postNewCommand(request).then(command => {}).catch(err => {
     // Error handling
     if (err.name == ThingIF.Errors.HttpError) {
         if (err.body.errorCode == "COMMAND_TRAIT_VALIDATION") {
-            var targetFwVersion = err.body.targetFirmwareVersion;
+            let targetFwVersion = err.body.targetFirmwareVersion;
             // if targetFwVersion is later than current firmware version
             // (assumed hard coded in mobile app). 
             // Must inform user to update mobile app
@@ -361,24 +363,24 @@ api.postNewCommand(request).then(function(command) {}).catch(function(err) {
   Command and condition in trigger were without trait, server would return error.
 
 ```javascript
-var actions = [{
+let actions = [{
     "setPresetTemperature": 27
 }];
-var clause = new ThingIF.Clause.GreaterThan("currentTemperature": 27);
-var condition = new ThingIF.Condition(clause);
-var statePredicate = new ThingIF.StatePredicate(condition, ThingIF.TriggersWhen
+let clause = new ThingIF.Clause.GreaterThan("currentTemperature": 27);
+let condition = new ThingIF.Condition(clause);
+let statePredicate = new ThingIF.StatePredicate(condition, ThingIF.TriggersWhen
     .CONDITION_CHANGED);
-var triggerCommandObject = new ThingIF.TriggerCommandObject(actions,
+let triggerCommandObject = new ThingIF.TriggerCommandObject(actions,
     commandTargetID);
-var request = new ThingIF.PostCommandTriggerRequest(triggerCommandObject,
+let request = new ThingIF.PostCommandTriggerRequest(triggerCommandObject,
     statePredicate);
-api.postCommandTrigger(request).then(function(trigger) {
+api.postCommandTrigger(request).then(trigger => {
     // should not be here
-}).catch(function(err) {
+}).catch(err => {
     // Error handling
     if (err.name == ThingIF.Errors.HttpError) {
         if (err.body.errorCode == "COMMAND_TRAIT_VALIDATION") {
-            var targetFirmwareVersion = err.body.targetFirmwareVersion;
+            let targetFirmwareVersion = err.body.targetFirmwareVersion;
             // if targetFirmwareVersion is later than current firmware version
             // (assume hard coded in mobile app). 
             // Inform user to update mobile app
@@ -405,14 +407,14 @@ Mobile app was updated, so command and trigger using trait format. The firmware 
 ```javascript
 
 // already finished to onboard
-var actions = [{
+let actions = [{
    "AirConditionerAlias": [{
         "turnPower": true
     }]
 }];
-var request = new ThingIF.PostCommandRequest(actions);
-api.postNewCommand(request).then(function(command) {
-}).catch(function(err) {
+let request = new ThingIF.PostCommandRequest(actions);
+api.postNewCommand(request).then(command => {
+}).catch(err => {
     if (err.body.errorCode == "THING_WITHOUT_THING_TYPE") {
       // then the firmware version of thing must not be updated yet.
       // mobile app should update firmware version of the thing
@@ -425,23 +427,23 @@ api.postNewCommand(request).then(function(command) {
   Trait alias is contained in clause and command, server will response error if the target thing is not configured with trait alias. Mobile app must recognise this error and perform update of thing type and firmware version.
 
 ```javascript
-var traitAlias = "AirConditionerAlias";
-var actions = [{
+let traitAlias = "AirConditionerAlias";
+let actions = [{
     AirConditionerAlias: [{
         "setPresetTemperature": 25
     }]
 }];
-var condition = new ThingIF.Condition(
+let condition = new ThingIF.Condition(
     new ThingIF.GreaterThan("currentTemperature", 30, traitAlias));
-var statePredicate = new ThingIF.StatePredicate(
+let statePredicate = new ThingIF.StatePredicate(
     condition,
     ThingIF.TriggersWhen.CONDITION_CHANGED);
-var triggerCommandObject = new ThingIF.TriggerCommandObject(actions);
-var request = new ThingIF.PostCommandTriggerRequest(
+let triggerCommandObject = new ThingIF.TriggerCommandObject(actions);
+let request = new ThingIF.PostCommandTriggerRequest(
     triggerCommandObject,
     statePredicate);
-api.postCommandTrigger(request).then(function(trigger) {
-}).catch(function(err) {
+api.postCommandTrigger(request).then(trigger => {
+}).catch(err => {
     if (err.body.errorCode == "STATE_PREDICATE_TRAIT_VALIDATION" && 
         err.body.targetFirmwareVersion == null) {
     // then the firmware version of thing must not be updated yet.
@@ -459,18 +461,18 @@ Following cases can cause error:
 
 ```javascript
 // already finished to onboard
-var traitAlias = "NotExistingAlias";
-var actions = [{
+let traitAlias = "NotExistingAlias";
+let actions = [{
     traitAlias: [{
         "turnPower": true
     }]
 }];
-var request = new ThingIF.PostCommandRequest(actions);
-api.postNewCommand(request).then(function(command) {
-}).catch(function(err) {
+let request = new ThingIF.PostCommandRequest(actions);
+api.postNewCommand(request).then(command => {
+}).catch(err => {
     if(err.body.errorCode == "COMMAND_TRAIT_VALIDATION"){
-         var targetFirmwareVersion = err.body.targetFirmwareVersion;
-         var hardCodedFirmwareVersion // the current firmware version of mobile app
+         let targetFirmwareVersion = err.body.targetFirmwareVersion;
+         let hardCodedFirmwareVersion // the current firmware version of mobile app
          if (targetFirmwareVersion == hardCodedFirmwareVersion) {
               // must be the mistake by developer, should fix the code
          }else{
@@ -494,12 +496,12 @@ api.postNewCommand(request).then(function(command) {
 When thing app is updated, and the firmware version of thing is updated. Old command trigger in version 1, if the predicate(condition satisfied or scheduled), the command will not be sent to thing app, since the command format is invalid(without trait alias), then server will disable this trigger. The disabled trigger must be informed to user, when user is checking the trigger list for the status of trigger. 
 
 ```javascript
-api.listTriggers().then(function(queryResult) {
-    var triggers = queryResult.results;
-    for (var i in triggers) {
-        var trigger = triggers[i];
+api.listTriggers().then(queryResult => {
+    let triggers = queryResult.results;
+    for (let i in triggers) {
+        let trigger = triggers[i];
         if (trigger.disabled) {
-            var disabledReason = trigger.disabledReason;
+            let disabledReason = trigger.disabledReason;
             if (disabledReason == "COMMAND_TRAIT_VALIDATION") {
                  // Then the reason must be caused the old trigger,
                  // inform user to modified trigger 
@@ -556,16 +558,16 @@ Developer defined trait alias `AirConditionerAlias` with trait `AirConditioner`,
 #### 2.1.2 Onboarding
 The thingType and firmwareVersion past to onboarding function, only affect the new thing. For the thing which were onboarded once in old system, thingType and firmwareVersion are ignored during onboarding. 
 ```javascript
-var owner = new ThingIF.TypedID(ThingIF.Types.User, "your user id");
-var app = new ThingIF.App("your appID", "your app key", ThingIF.Site.US);
-var api = new ThingIF.ThingIFAPI(owner, "your user's access token", app);
-var vendorThingID = "your thing's vendor thing ID";
-var password = "your thing's password";
-var request = new ThingIF.OnboardWithVendorThingIDRequest(vendorThingID,
+let owner = new ThingIF.TypedID(ThingIF.Types.User, "your user id");
+let app = new ThingIF.App("your appID", "your app key", ThingIF.Site.US);
+let api = new ThingIF.ThingIFAPI(owner, "your user's access token", app);
+let vendorThingID = "your thing's vendor thing ID";
+let password = "your thing's password";
+let request = new ThingIF.OnboardWithVendorThingIDRequest(vendorThingID,
     password, owner, "MyAirConditioner", null, "v3");
-api.onboardWithVendorThingID(request).then(function(result) {
+api.onboardWithVendorThingID(request).then(result => {
     // handle the result
-}).catch(function(err) {
+}).catch(err => {
     // handle the err
 });
 ```
@@ -574,9 +576,9 @@ api.onboardWithVendorThingID(request).then(function(result) {
 For those thing, which were onboarded once in old system, must update firmware version separately.
 
 ```javascript
-api.updateFirmwareVersion("v3").then(function() {
+api.updateFirmwareVersion("v3").then(() => {
     // Do something
-}).catch(function(error) {
+}).catch(error => {
     // handle error
 })
 ```
@@ -585,16 +587,16 @@ api.updateFirmwareVersion("v3").then(function() {
 
 ```javascript
 // already finished to onboard
-var traitAlias = "HumidityAlias";
-var actions = [{
+let traitAlias = "HumidityAlias";
+let actions = [{
     AirConditionerAlias: [{
         "setPresetHumidity": 50
     }]
 }];
-var request = new ThingIF.PostCommandRequest(actions);
-api.postNewCommand(request).then(function(command) {
+let request = new ThingIF.PostCommandRequest(actions);
+api.postNewCommand(request).then(command => {
     // Do something
-}).catch(function(err) {
+}).catch(err => {
     // Error handling
 });
 ```
@@ -602,26 +604,26 @@ api.postNewCommand(request).then(function(command) {
 #### 2.1.5 Create trigger with new trait
 
 ```javascript
-var airConditionerAlias = "AirConditionerAlias";
-var humidityAlias = "HumidityAlias";
-var humidityActions = {
+let airConditionerAlias = "AirConditionerAlias";
+let humidityAlias = "HumidityAlias";
+let humidityActions = {
     HumidityAlias: [{
         "setPresetHumidity": 50
     }]
 };
-var clause1 = new ThingIF.Equals("power", "true", airConditionerAlias);
-var clause2 = new ThingIF.Range.GreaterThan("currentHumidity", 70,
+let clause1 = new ThingIF.Equals("power", "true", airConditionerAlias);
+let clause2 = new ThingIF.Range.GreaterThan("currentHumidity", 70,
     humidityAlias);
-var and = new ThingIF.And(clause1, clause2);
-var condition = new ThingIF.Condition(and);
-var statePredicate = new ThingIF.StatePredicate(condition, ThingIF.TriggersWhen
+let and = new ThingIF.And(clause1, clause2);
+let condition = new ThingIF.Condition(and);
+let statePredicate = new ThingIF.StatePredicate(condition, ThingIF.TriggersWhen
     .CONDITION_TRUE);
-var triggerCommandObject = new ThingIF.TriggerCommandObject([humidityActions]);
-var request = new ThingIF.PostCommandTriggerRequest(triggerCommandObject,
+let triggerCommandObject = new ThingIF.TriggerCommandObject([humidityActions]);
+let request = new ThingIF.PostCommandTriggerRequest(triggerCommandObject,
     statePredicate);
-api.postCommandTrigger(request).then(function(trigger) {
+api.postCommandTrigger(request).then(trigger => {
     // Do something
-}).catch(function(err) {
+}).catch(err => {
     // Error handling
 });
 ```
@@ -633,16 +635,16 @@ This use case shows querying trait enabled state.
 In the example system of version 3, when drawing graphs for `currentHumidity`, since this state was added in trait enabled version. Not need to query non trait history state for it. In version 3, still need to query state of `currentTemperature`, it is same as [1.1.6 Query all ungrouped history state to draw most detailed graph](#116-query-all-ungrouped-history-state-to-draw-most-detailed-graph). The following snippet only shows query history state of `currentHumidity`. 
 
 ```javascript
-var dateFrom // Date instance 
-var dateTo // Date instance
-var timeRange = new ThingIF.TimeRange(dateFrom, dateTo);
-var request = new ThingIF.QueryStateRequest(timeRange, null, null,
+let dateFrom // Date instance 
+let dateTo // Date instance
+let timeRange = new ThingIF.TimeRange(dateFrom, dateTo);
+let request = new ThingIF.QueryStateRequest(timeRange, null, null,
     "HumidityAlias")
 
-var api.queryStates(request).then(function(historyResults) {
+let api.queryStates(request).then(historyResults => {
     historyStates = historyResults.getResults();
     // consume the historyStates to draw graph
-}).catch(function(err) {
+}).catch(err => {
     // handle the error
 });
 ```
@@ -657,18 +659,18 @@ In the example system of version 3, when drawing graphs for `currentHumidity`, s
   In example system, mobile app draw graph to show average humidity in every thirty minutes.
 
 ```javascript
-var dateFrom // Date instance 
-var dateTo // Date instance
-var timeRange = new ThingIF.TimeRange(dateFrom, dateTo);
-var aggregation = new ThingIF.Aggregation(ThingIF.AggregationType.MEAN,
+let dateFrom // Date instance 
+let dateTo // Date instance
+let timeRange = new ThingIF.TimeRange(dateFrom, dateTo);
+let aggregation = new ThingIF.Aggregation(ThingIF.AggregationType.MEAN,
     "average", "currentHumidity", "integer");
-var request = new ThingIF.QueryStateRequest(timeRange, true, aggregation,
+let request = new ThingIF.QueryStateRequest(timeRange, true, aggregation,
     "HumidityAlias")
 
-var api.queryStates(request).then(function(historyResults) {
+let api.queryStates(request).then(historyResults => {
     historyStates = historyResults.getResults();
     // consume historyStates
-}).catch(function(err) {
+}).catch(err => {
     // handle the error
 });
 ```
@@ -699,24 +701,24 @@ It is common to periodically fetch current states of thing to show status of dev
   In version 3 of example system, the states from earlier version system, possible from version 1(non trait format), version 2(trait format). 
 
 ```javascript
-api.getState().then(function(state) {
-    var airConditionerAlias = "AirConditionerAlias";
-    var humidityControllerAlias = "HumidityControllerAlias";
+api.getState().then(state => {
+    let airConditionerAlias = "AirConditionerAlias";
+    let humidityControllerAlias = "HumidityControllerAlias";
     if (Object.keys(state).length == 0) {
         // handle empty state 
     } else if (state.hasOwnProperty(airConditionerAlias)) {
         // handle power or temperature
-        var power = state[airConditionerAlias]["power"];
-        var temperature = state[airConditionerAlias][
+        let power = state[airConditionerAlias]["power"];
+        let temperature = state[airConditionerAlias][
             "currentTemperature"
         ];
     } else if (state.hasOwnProperty(humidityControllerAlias)) {
         // handle humidity
-        var humidity = state[humidityControllerAlias]["currentHumidity"];
+        let humidity = state[humidityControllerAlias]["currentHumidity"];
     } else { // state of version 1 like {"power": true, "currentTemperature": 30}
         // handle non trait format state
     }
-}).catch(function(err) {
+}).catch(err => {
     //handle error
 });
 ``` 
@@ -727,14 +729,14 @@ api.getState().then(function(state) {
   
 ```javascript
 
-api.getState("HumidityAlias").then(function(state) {
+api.getState("HumidityAlias").then(state => {
     if (Object.keys(state).length == 0) {
         // handle empty state 
     } else {
         // handle humidity
-        var temperature = state["currentHumidity"];
+        let temperature = state["currentHumidity"];
     }
-}).catch(function(err) {
+}).catch(err => {
     //handle error
 });
 ```
@@ -775,16 +777,16 @@ The firmware version of thing must be updated after onboard thing by mobile app(
 
 ```javascript
 // already finished to onboard
-var traitAlias = "HumidityAlias";
-var actions = [{
+let traitAlias = "HumidityAlias";
+let actions = [{
     HumidityAlias: [{
         "setPresetHumidity": 50
     }]
 }];
-var request = new ThingIF.PostCommandRequest(actions);
-api.postNewCommand(request).then(function(command) {}).catch(function(err) {
+let request = new ThingIF.PostCommandRequest(actions);
+api.postNewCommand(request).then(command => {}).catch(err => {
     if (err.body.errorCode == "COMMAND_TRAIT_VALIDATION") {
-        var targetFirmwareVersion = err.body.targetFirmwareVersion;
+        let targetFirmwareVersion = err.body.targetFirmwareVersion;
         // targetFirmwareVersion is earlier than the firmware version of mobile app
         // (assume mobile app hard coded the firmware version, can be used for check). 
         // Must call api.updateFirmwareVersion
@@ -866,16 +868,16 @@ Define trait alias `HumidityAlias` with firmware version `v4`, trait `HumidityTr
 The thingType and firmwareVersion past to onboarding function, only affect the new thing. For the thing which were onboarded once in old system, thingType and firmwareVersion are ignored during onboarding. 
 
 ```javascript
-var owner = new ThingIF.TypedID(ThingIF.Types.User, "your user id");
-var app = new ThingIF.App("your appID", "your app key", ThingIF.Site.US);
-var api = new ThingIF.ThingIFAPI(owner, "your user's access token", app);
-var vendorThingID = "your thing's vendor thing ID";
-var password = "your thing's password";
-var request = new ThingIF.OnboardWithVendorThingIDRequest(vendorThingID,
+let owner = new ThingIF.TypedID(ThingIF.Types.User, "your user id");
+let app = new ThingIF.App("your appID", "your app key", ThingIF.Site.US);
+let api = new ThingIF.ThingIFAPI(owner, "your user's access token", app);
+let vendorThingID = "your thing's vendor thing ID";
+let password = "your thing's password";
+let request = new ThingIF.OnboardWithVendorThingIDRequest(vendorThingID,
     password, owner, "MyAirConditioner", null, "v4");
-api.onboardWithVendorThingID(request).then(function(result) {
+api.onboardWithVendorThingID(request).then(result => {
     // handle the result
-}).catch(function(err) {
+}).catch(err => {
     // handle the err
 });
 ```
@@ -885,9 +887,9 @@ api.onboardWithVendorThingID(request).then(function(result) {
 For those thing, which were onboarded once in old system, must update firmware version separately.
 
 ```javascript
-api.updateFirmwareVersion("v4").then(function() {
+api.updateFirmwareVersion("v4").then(() => {
     // Do something
-}).catch(function(error) {
+}).catch(error => {
     // handle error
 })
 ```
@@ -897,16 +899,16 @@ The command sent to thing, must not contain removed actions.
 
 ```javascript
 // already finished to onboard
-var traitAlias = "HumidityAlias";
-var actions = [{
+let traitAlias = "HumidityAlias";
+let actions = [{
     HumidityAlias: [{
         "setPresetHumidity": 50
     }]
 }];
-var request = new ThingIF.PostCommandRequest(actions);
-api.postNewCommand(request).then(function(command) {
+let request = new ThingIF.PostCommandRequest(actions);
+api.postNewCommand(request).then(command => {
     // Do something
-}).catch(function(err) {
+}).catch(err => {
     // Error handling
 });
 ```
@@ -916,22 +918,22 @@ api.postNewCommand(request).then(function(command) {
 Trigger must not neither contain removed actions in command nor contain deleted states in the condition. 
 
 ```javascript
-var traitAlias = "AirConditionerAlias";
-var actions = [{
+let traitAlias = "AirConditionerAlias";
+let actions = [{
     AirConditionerAlias: [{
         "setPresetTemperature": 25
     }]
 }];
-var condition = new ThingIF.Condition(new ThingIF.GreaterThan(
+let condition = new ThingIF.Condition(new ThingIF.GreaterThan(
     "currentTemperature", 30, traitAlias));
-var statePredicate = new ThingIF.StatePredicate(condition, ThingIF.TriggersWhen
+let statePredicate = new ThingIF.StatePredicate(condition, ThingIF.TriggersWhen
     .CONDITION_CHANGED);
-var triggerCommandObject = new ThingIF.TriggerCommandObject(actions);
-var request = new ThingIF.PostCommandTriggerRequest(triggerCommandObject,
+let triggerCommandObject = new ThingIF.TriggerCommandObject(actions);
+let request = new ThingIF.PostCommandTriggerRequest(triggerCommandObject,
     statePredicate);
-api.postCommandTrigger(request).then(function(trigger) {
+api.postCommandTrigger(request).then(trigger => {
     // Do something
-}).catch(function(err) {
+}).catch(err => {
     // Error handling
 });
 ```
@@ -949,17 +951,17 @@ The mobile app was not updated, still in version 2. And thing app was already up
   If mobile app send command container the removed action, server will response error. Mobile app must recognise this error, and inform user to update the mobile app. The following snippet is for this case:
 
 ```javascript
-var airConditionerAlias = "AirConditionerAlias";
-var actions = {
+let airConditionerAlias = "AirConditionerAlias";
+let actions = {
     AirConditionerAlias: [{
         "turnPower": false
     }]
 };
 
-var request = new ThingIF.PostCommandRequest(actions);
-api.postNewCommand(request).then(function(command) {}).catch(function(err) {
+let request = new ThingIF.PostCommandRequest(actions);
+api.postNewCommand(request).then(command => {}).catch(err => {
     if (err.body.errorCode == "COMMAND_TRAIT_VALIDATION") {
-        var targetFirmwareVersion = err.body.targetFirmwareVersion; // should be v3
+        let targetFirmwareVersion = err.body.targetFirmwareVersion; // should be v3
         // targetFirmwareVersion is later than the firmware version of mobile app
         // (assume mobile app hard coded the firmware version, can be used for check).
         // Must inform user to update mobile app.
@@ -976,23 +978,23 @@ api.postNewCommand(request).then(function(command) {}).catch(function(err) {
   If mobile app send trigger contains removed action/state, server will response error. Mobile app must recognise this error, and inform user to update the mobile app. The following snippet is for this case:
 
 ```javascript
-var traitAlias = "AirConditionerAlias";
-var actions = [{
+let traitAlias = "AirConditionerAlias";
+let actions = [{
     AirConditionerAlias: [{
         "turnPower": false
     }]
 }];
-var clause1 = new ThingIF.GreaterThan("currentTemperature", 20, traitAlias);
-var clause2 = new ThingIF.LessThan("currentTemperature", 26, traitAlias)
-var condition = new ThingIF.Condition(new ThingIF.And(clause1, clause2));
-var statePredicate = new ThingIF.StatePredicate(condition, ThingIF.TriggersWhen
+let clause1 = new ThingIF.GreaterThan("currentTemperature", 20, traitAlias);
+let clause2 = new ThingIF.LessThan("currentTemperature", 26, traitAlias)
+let condition = new ThingIF.Condition(new ThingIF.And(clause1, clause2));
+let statePredicate = new ThingIF.StatePredicate(condition, ThingIF.TriggersWhen
     .CONDITION_TRUE);
-var triggerCommandObject = new ThingIF.TriggerCommandObject(actions);
-var request = new ThingIF.PostCommandTriggerRequest(triggerCommandObject,
+let triggerCommandObject = new ThingIF.TriggerCommandObject(actions);
+let request = new ThingIF.PostCommandTriggerRequest(triggerCommandObject,
     statePredicate);
-api.postCommandTrigger(request).then(function(trigger) {}).catch(function(err) {
+api.postCommandTrigger(request).then(trigger => {}).catch(err => {
     if (err.body.errorCode == "COMMAND_TRAIT_VALIDATION") {
-        var targetFirmwareVersion = err.body.targetFirmwareVersion; // should be v3
+        let targetFirmwareVersion = err.body.targetFirmwareVersion; // should be v3
         // targetFirmwareVersion is later than the firmware version of mobile app
         // (assume mobile app hard coded the firmware version, can be used for check).
         // Must inform user to update mobile app.
