@@ -282,7 +282,7 @@ var api.queryStates(request1).then(function(historyResults) {
 
 #### 1.1.8 Fetch current states
 
-It is common to periodically fetch current states of thing to show status of device to user. 
+It is common to periodically fetch current states of thing to show status of device to user. There are 2 ways to fetch current states of thing.
 
 - Simple fetch states
 
@@ -690,7 +690,7 @@ var api.queryStates(request).then(function(historyResults) {
 
 #### 2.1.8 Fetch current states
 
-It is common to periodically fetch current states of thing to show status of device to user. 
+It is common to periodically fetch current states of thing to show status of device to user. There are 2 ways to fetch current states of thing.
 
 - Simple fetch states
 
