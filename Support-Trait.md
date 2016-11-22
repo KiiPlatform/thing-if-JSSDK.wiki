@@ -18,7 +18,7 @@ This document lists usages of SDK for supporting trait based on use cases. An ex
         * [1.1.5 Create Trigger](#115-create-trigger)
         * [1.1.6 Query all ungrouped history state to draw most detailed graph](#116-query-all-ungrouped-history-state-to-draw-most-detailed-graph)
         * [1.1.7 Query all grouped history states to draw other graphs](#117-query-all-grouped-history-states-to-draw-other-graphs)
-        * [1.1.8 Fetch current state](#118-fetch-current-state)
+        * [1.1.8 Fetch current states](#118-fetch-current-states)
       * [1.2 Unexpected Usage](#12-unexpected-usage)
         * [1.2.1 Mobile App not updated, firmware version of thing updated(by thing app)](#121-mobile-app-not-updated-firmware-version-of-thing-updatedby-thing-app)
         * [1.2.2 Mobile app not update, thing app is not updated.](#122-mobile-app-not-update-thing-app-is-not-updated)
@@ -34,7 +34,7 @@ This document lists usages of SDK for supporting trait based on use cases. An ex
         * [2.1.5 Create trigger with new trait](#215-create-trigger-with-new-trait)
         * [2.1.6 Query all ungrouped history state to draw most detailed graph](#216-query-all-ungrouped-history-state-to-draw-most-detailed-graph)
         * [2.1.7 Query all grouped history states to draw other graphs](#217-query-all-grouped-history-states-to-draw-other-graphs)
-        * [2.1.8 Fetch current state](#218-fetch-current-state)
+        * [2.1.8 Fetch current states](#218-fetch-current-states)
       * [2.2 Unexpected Usage](#22-unexpected-usage)
         * [2.2.1 Mobile App not updated, firmware version of thing updated(by thing app)](#221-mobile-app-not-updated-firmware-version-of-thing-updatedby-thing-app)
         * [2.2.2 Mobile app not update, thing app is not updated](#222-mobile-app-not-update-thing-app-is-not-updated)
@@ -49,7 +49,7 @@ This document lists usages of SDK for supporting trait based on use cases. An ex
         * [3.1.4 Update firmware version using SDK](#314-update-firmware-version-using-sdk)
         * [3.1.5 Send command](#315-send-command)
         * [3.1.6 Create trigger](#316-create-trigger)
-        * [3.1.7 Fetch current state](#317-fetch-current-state)
+        * [3.1.7 Fetch current states](#317-fetch-current-states)
       * [3.2 Unexpected Usage](#32-unexpected-usage)
         * [3.2.1 Mobile App not updated, firmware version of thing updated(by thing app)](#321-mobile-app-not-updated-firmware-version-of-thing-updatedby-thing-app)
         * [3.2.2 Mobile app not update, thing app is not updated](#322-mobile-app-not-update-thing-app-is-not-updated)
@@ -935,8 +935,8 @@ api.postCommandTrigger(request).then(function(trigger) {
     // Error handling
 });
 ```
-#### 3.1.7 Fetch current state
-It is same as [2.1.8 Fetch current state](#218-fetch-current-state)
+#### 3.1.7 Fetch current states
+It is same as [2.1.8 Fetch current states](#218-fetch-current-state)
 ### 3.2 Unexpected usage
 #### 3.2.1 Mobile App not updated, firmware version of thing updated(by thing app).
 
