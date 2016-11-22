@@ -437,7 +437,7 @@ Following cases can cause error:
 
   If invalid alias is contained in command, like not existing alias, server response error. 
 
-  ```
+  ```javascript
 // already finished to onboard
 var traitAlias = "NotExistingAlias";
 var actions = [{
