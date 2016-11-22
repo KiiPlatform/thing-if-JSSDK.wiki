@@ -280,13 +280,13 @@ var api.queryStates(request1).then(function(historyResults) {
 
   In example system, SUM aggregation is not used. For the system may need to use this aggregation, the snippet is similar to average graph.
 
-#### 1.1.8 Fetch current state
+#### 1.1.8 Fetch current states
 
-It is common to periodically fetch current state of thing to show status of device to user. 
+It is common to periodically fetch current states of thing to show status of device to user. 
 
-There 3 possibilities of state: empty state if the thing never update yet; old format if thing doesn't update state after the thing app was updated; new format if the thing updated its state after thing app was updated. 
+- Simple fetch states
 
-In version 2 of example system, old format state is without trait, and new format state is trait formatted. Version should check the format after fetch the state. 
+  Call `api.getState` without providing any parameter, the response state can have 3 possibilities of state: empty state if the thing never update yet; old format if thing doesn't update state after the thing app was updated; new format if the thing updated its state after thing app was updated. Need to handle the different format. 
 
 ```javascript
 api.getState().then(function(state) {
@@ -306,6 +306,24 @@ api.getState().then(function(state) {
 
 ``` 
 
+- Fetch state by trait alias
+  
+  Call `api.getState` providing with trait alias, can get states specified for the trait alias. In version 2 of example system, using this way can get the states, which were updated by thing app of new version.
+  
+```javascript
+
+api.getState("AirConditionerAlias").then(function(state) {
+    if (Object.keys(state).length == 0) {
+        // handle empty state 
+    } else {
+        // handle power/temperature
+        var power = state["power"];
+        var temperature = state["currentTemperature"];
+    }
+}).catch(function(err) {
+    //handle error
+});
+```
 ### 1.2 Unexpected usage
 
 #### 1.2.1 Mobile App not updated, firmware version of thing updated(by thing app).
@@ -670,11 +688,16 @@ var api.queryStates(request).then(function(historyResults) {
 
   In example system, SUM aggregation is not used. For the system may need to use this aggregation, the snippet is similar to average graph.
 
-#### 2.1.8 Fetch current state
+#### 2.1.8 Fetch current states
 
-It is common to periodically fetch current state of thing to show status of device to user. 
+It is common to periodically fetch current states of thing to show status of device to user. 
 
-In version 3 of example system, for the state from earlier version system, possible from version 1(non trait format), version 2(trait format). The following snippet is for version 3 in example system. 
+- Simple fetch states
+
+  Call `api.getState` without providing any parameter, need to handle different formats. 
+
+  In version 3 of example system, the states from earlier version system, possible from version 1(non trait format), version 2(trait format). 
+
 ```javascript
 api.getState().then(function(state) {
     var airConditionerAlias = "AirConditionerAlias";
@@ -697,6 +720,24 @@ api.getState().then(function(state) {
     //handle error
 });
 ``` 
+
+- Fetch state by trait alias
+  
+  Call `api.getState` providing with trait alias, can get states specified for the trait alias. The following snippet shows handling `currentHumidity`. To get states `power` and `currentTemperature` is similar. 
+  
+```javascript
+
+api.getState("HumidityAlias").then(function(state) {
+    if (Object.keys(state).length == 0) {
+        // handle empty state 
+    } else {
+        // handle humidity
+        var temperature = state["currentHumidity"];
+    }
+}).catch(function(err) {
+    //handle error
+});
+```
 
 ### 2.2 Unexpected usage
 
@@ -895,32 +936,7 @@ api.postCommandTrigger(request).then(function(trigger) {
 });
 ```
 #### 3.1.7 Fetch current state
-
-It is common to periodically fetch current state of thing to show status of device to user. 
-
-There 3 possibilities of state as listed in 1.1.8. 
-
-In version 4 of example system, for the state from earlier version system, possible from version 1(non trait format), version 2/3(trait format). The following snippet is for version 4 in example system. 
-```javascript
-api.getState().then(function(state){
-  var airConditionerAlias = "AirConditionerAlias";
-  var humidityControllerAlias = "HumidityControllerAlias";
-  if(Object.keys(state).length == 0) {
-    // handle empty state 
-  }else if(state.hasOwnProperty(airConditionerAlias)) { 
-    // handle temperature
-    var temperature = state[airConditionerAlias]["currentTemperature"];
-  }else if(state.hasOwnProperty(humidityControllerAlias)) {
-    // handle humidity
-    var humidity = state[humidityControllerAlias]["currentHumidity"];
-  }else { // state of version 1 like {"power": true, "currentTemperature": 30}
-    // handle non trait format state
-  }
-}).catch(function(err){
-  //handle error
-});
-
-``` 
+It is same as [2.1.8 Fetch current state](#218-fetch-current-state)
 ### 3.2 Unexpected usage
 #### 3.2.1 Mobile App not updated, firmware version of thing updated(by thing app).
 
