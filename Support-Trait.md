@@ -186,26 +186,26 @@ api.postNewCommand(request).then(function(command) {
 #### 1.1.5 Create Trigger
 
 ```javascript
-  var traitAlias = "AirConditionerAlias";
-  var actions = [{
-      AirConditionerAlias: [{
-          "setPresetTemperature": 25
-      }]
-  }];
-  var condition = new ThingIF.Condition(
-      new ThingIF.GreaterThan("currentTemperature", 30, traitAlias));
-  var statePredicate = new ThingIF.StatePredicate(
-      condition,
-      ThingIF.TriggersWhen.CONDITION_CHANGED);
-  var triggerCommandObject = new ThingIF.TriggerCommandObject(actions);
-  var request = new ThingIF.PostCommandTriggerRequest(
-      triggerCommandObject,
-      statePredicate);
-  api.postCommandTrigger(request).then(function(trigger) {
-      // Do something
-  }).catch(function(err) {
-      // Error handling
-  });
+var traitAlias = "AirConditionerAlias";
+var actions = [{
+    AirConditionerAlias: [{
+        "setPresetTemperature": 25
+    }]
+}];
+var condition = new ThingIF.Condition(
+    new ThingIF.GreaterThan("currentTemperature", 30, traitAlias));
+var statePredicate = new ThingIF.StatePredicate(
+    condition,
+    ThingIF.TriggersWhen.CONDITION_CHANGED);
+var triggerCommandObject = new ThingIF.TriggerCommandObject(actions);
+var request = new ThingIF.PostCommandTriggerRequest(
+    triggerCommandObject,
+    statePredicate);
+api.postCommandTrigger(request).then(function(trigger) {
+    // Do something
+}).catch(function(err) {
+    // Error handling
+});
 ```
 
 #### 1.1.6 Query all ungrouped history state to draw most detailed graph
@@ -407,29 +407,29 @@ api.postNewCommand(request).then(function(command) {
   Trait alias is contained in clause and command, server will response error if the target thing is not configured with trait alias. Mobile app must recognise this error and perform update of thing type and firmware version.
 
 ```javascript
-  var traitAlias = "AirConditionerAlias";
-  var actions = [{
-      AirConditionerAlias: [{
-          "setPresetTemperature": 25
-      }]
-  }];
-  var condition = new ThingIF.Condition(
-      new ThingIF.GreaterThan("currentTemperature", 30, traitAlias));
-  var statePredicate = new ThingIF.StatePredicate(
-      condition,
-      ThingIF.TriggersWhen.CONDITION_CHANGED);
-  var triggerCommandObject = new ThingIF.TriggerCommandObject(actions);
-  var request = new ThingIF.PostCommandTriggerRequest(
-      triggerCommandObject,
-      statePredicate);
-  api.postCommandTrigger(request).then(function(trigger) {
-  }).catch(function(err) {
-      if (err.body.errorCode == "STATE_PREDICATE_TRAIT_VALIDATION" && 
-          err.body.targetFirmwareVersion == null) {
-      // then the firmware version of thing must not be updated yet.
-      // must update firmware version of thing.
-    }
-  });
+var traitAlias = "AirConditionerAlias";
+var actions = [{
+    AirConditionerAlias: [{
+        "setPresetTemperature": 25
+    }]
+}];
+var condition = new ThingIF.Condition(
+    new ThingIF.GreaterThan("currentTemperature", 30, traitAlias));
+var statePredicate = new ThingIF.StatePredicate(
+    condition,
+    ThingIF.TriggersWhen.CONDITION_CHANGED);
+var triggerCommandObject = new ThingIF.TriggerCommandObject(actions);
+var request = new ThingIF.PostCommandTriggerRequest(
+    triggerCommandObject,
+    statePredicate);
+api.postCommandTrigger(request).then(function(trigger) {
+}).catch(function(err) {
+    if (err.body.errorCode == "STATE_PREDICATE_TRAIT_VALIDATION" && 
+        err.body.targetFirmwareVersion == null) {
+    // then the firmware version of thing must not be updated yet.
+    // must update firmware version of thing.
+  }
+});
 ```
 
 #### 1.2.4 Mobile app updated, and firmware version of thing updated but wrong format is applied.
@@ -584,28 +584,28 @@ api.postNewCommand(request).then(function(command) {
 #### 2.1.5 Create trigger with new trait
 
 ```javascript
-  var airConditionerAlias = "AirConditionerAlias";
-  var humidityAlias = "HumidityAlias";
-  var humidityActions = {
-      HumidityAlias: [{
-          "setPresetHumidity": 50
-      }]
-  };
-  var clause1 = new ThingIF.Equals("power", "true", airConditionerAlias);
-  var clause2 = new ThingIF.Range.GreaterThan("currentHumidity", 70,
-      humidityAlias);
-  var and = new ThingIF.And(clause1, clause2);
-  var condition = new ThingIF.Condition(and);
-  var statePredicate = new ThingIF.StatePredicate(condition, ThingIF.TriggersWhen
-      .CONDITION_TRUE);
-  var triggerCommandObject = new ThingIF.TriggerCommandObject([humidityActions]);
-  var request = new ThingIF.PostCommandTriggerRequest(triggerCommandObject,
-      statePredicate);
-  api.postCommandTrigger(request).then(function(trigger) {
-      // Do something
-  }).catch(function(err) {
-      // Error handling
-  });
+var airConditionerAlias = "AirConditionerAlias";
+var humidityAlias = "HumidityAlias";
+var humidityActions = {
+    HumidityAlias: [{
+        "setPresetHumidity": 50
+    }]
+};
+var clause1 = new ThingIF.Equals("power", "true", airConditionerAlias);
+var clause2 = new ThingIF.Range.GreaterThan("currentHumidity", 70,
+    humidityAlias);
+var and = new ThingIF.And(clause1, clause2);
+var condition = new ThingIF.Condition(and);
+var statePredicate = new ThingIF.StatePredicate(condition, ThingIF.TriggersWhen
+    .CONDITION_TRUE);
+var triggerCommandObject = new ThingIF.TriggerCommandObject([humidityActions]);
+var request = new ThingIF.PostCommandTriggerRequest(triggerCommandObject,
+    statePredicate);
+api.postCommandTrigger(request).then(function(trigger) {
+    // Do something
+}).catch(function(err) {
+    // Error handling
+});
 ```
 
 #### 2.1.6 Query all ungrouped history state to draw most detailed graph
@@ -875,24 +875,24 @@ api.postNewCommand(request).then(function(command) {
 Trigger must not neither contain removed actions in command nor contain deleted states in the condition. 
 
 ```javascript
-  var traitAlias = "AirConditionerAlias";
-  var actions = [{
-      AirConditionerAlias: [{
-          "setPresetTemperature": 25
-      }]
-  }];
-  var condition = new ThingIF.Condition(new ThingIF.GreaterThan(
-      "currentTemperature", 30, traitAlias));
-  var statePredicate = new ThingIF.StatePredicate(condition, ThingIF.TriggersWhen
-      .CONDITION_CHANGED);
-  var triggerCommandObject = new ThingIF.TriggerCommandObject(actions);
-  var request = new ThingIF.PostCommandTriggerRequest(triggerCommandObject,
-      statePredicate);
-  api.postCommandTrigger(request).then(function(trigger) {
-      // Do something
-  }).catch(function(err) {
-      // Error handling
-  });
+var traitAlias = "AirConditionerAlias";
+var actions = [{
+    AirConditionerAlias: [{
+        "setPresetTemperature": 25
+    }]
+}];
+var condition = new ThingIF.Condition(new ThingIF.GreaterThan(
+    "currentTemperature", 30, traitAlias));
+var statePredicate = new ThingIF.StatePredicate(condition, ThingIF.TriggersWhen
+    .CONDITION_CHANGED);
+var triggerCommandObject = new ThingIF.TriggerCommandObject(actions);
+var request = new ThingIF.PostCommandTriggerRequest(triggerCommandObject,
+    statePredicate);
+api.postCommandTrigger(request).then(function(trigger) {
+    // Do something
+}).catch(function(err) {
+    // Error handling
+});
 ```
 #### 3.1.7 Fetch current state
 
@@ -960,31 +960,31 @@ api.postNewCommand(request).then(function(command) {}).catch(function(err) {
   If mobile app send trigger contains removed action/state, server will response error. Mobile app must recognise this error, and inform user to update the mobile app. The following snippet is for this case:
 
 ```javascript
-  var traitAlias = "AirConditionerAlias";
-  var actions = [{
-      AirConditionerAlias: [{
-          "turnPower": false
-      }]
-  }];
-  var clause1 = new ThingIF.GreaterThan("currentTemperature", 20, traitAlias);
-  var clause2 = new ThingIF.LessThan("currentTemperature", 26, traitAlias)
-  var condition = new ThingIF.Condition(new ThingIF.And(clause1, clause2));
-  var statePredicate = new ThingIF.StatePredicate(condition, ThingIF.TriggersWhen
-      .CONDITION_TRUE);
-  var triggerCommandObject = new ThingIF.TriggerCommandObject(actions);
-  var request = new ThingIF.PostCommandTriggerRequest(triggerCommandObject,
-      statePredicate);
-  api.postCommandTrigger(request).then(function(trigger) {}).catch(function(err) {
-      if (err.body.errorCode == "COMMAND_TRAIT_VALIDATION") {
-          var targetFirmwareVersion = err.body.targetFirmwareVersion; // should be v3
-          // targetFirmwareVersion is later than the firmware version of mobile app
-          // (assume mobile app hard coded the firmware version, can be used for check).
-          // Must inform user to update mobile app.
-      } else {
-          // handle the error
-      }
+var traitAlias = "AirConditionerAlias";
+var actions = [{
+    AirConditionerAlias: [{
+        "turnPower": false
+    }]
+}];
+var clause1 = new ThingIF.GreaterThan("currentTemperature", 20, traitAlias);
+var clause2 = new ThingIF.LessThan("currentTemperature", 26, traitAlias)
+var condition = new ThingIF.Condition(new ThingIF.And(clause1, clause2));
+var statePredicate = new ThingIF.StatePredicate(condition, ThingIF.TriggersWhen
+    .CONDITION_TRUE);
+var triggerCommandObject = new ThingIF.TriggerCommandObject(actions);
+var request = new ThingIF.PostCommandTriggerRequest(triggerCommandObject,
+    statePredicate);
+api.postCommandTrigger(request).then(function(trigger) {}).catch(function(err) {
+    if (err.body.errorCode == "COMMAND_TRAIT_VALIDATION") {
+        var targetFirmwareVersion = err.body.targetFirmwareVersion; // should be v3
+        // targetFirmwareVersion is later than the firmware version of mobile app
+        // (assume mobile app hard coded the firmware version, can be used for check).
+        // Must inform user to update mobile app.
+    } else {
+        // handle the error
+    }
 
-  });
+});
 ```
   
 #### 3.2.2 Mobile app not update, thing app is not updated. 
