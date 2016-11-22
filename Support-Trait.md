@@ -936,7 +936,7 @@ api.postCommandTrigger(request).then(function(trigger) {
 });
 ```
 #### 3.1.7 Fetch current states
-It is same as [2.1.8 Fetch current states](#218-fetch-current-state)
+It is same as [2.1.8 Fetch current states](#218-fetch-current-states)
 ### 3.2 Unexpected usage
 #### 3.2.1 Mobile App not updated, firmware version of thing updated(by thing app).
 
