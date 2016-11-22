@@ -314,7 +314,7 @@ In example system, the mobile app was not updated, still in version 1(non trait 
 
 - send command from mobile app
 
-  Command sent from mobile app was without trait alias, serve would return error.
+  Command sent from mobile app was without trait alias, server would return error.
 
   ```javascript
 var actions = [{
@@ -363,7 +363,7 @@ api.postCommandTrigger(request).then(function(trigger) {
             var targetFirmwareVersion = err.body.targetFirmwareVersion;
             // if targetFirmwareVersion is later than current firmware version
             // (assume hard coded in mobile app). 
-            // Inform user to execute firmware update operation
+            // Inform user to update mobile app
         } else {
             // handle other error
         }
@@ -397,6 +397,7 @@ api.postNewCommand(request).then(function(command) {
 }).catch(function(err) {
     if (err.body.errorCode == "THING_WITHOUT_THING_TYPE") {
       // then the firmware version of thing must not be updated yet.
+      // mobile app should update firmware version of the thing
     }
 });
   ```
@@ -430,6 +431,7 @@ api.postNewCommand(request).then(function(command) {
     }
   });
   ```
+
 #### 1.2.4 Mobile app updated, and firmware version of thing updated but wrong format is applied.
 
 Following cases can cause error: 
@@ -483,6 +485,8 @@ api.listTriggers().then(function(queryResult) {
             if (disabledReason == "COMMAND_TRAIT_VALIDATION") {
                  // Then the reason must be caused the old trigger,
                  // inform user to modified trigger 
+            }else {
+                 // handle other errors
             }
         }
     }
@@ -669,8 +673,6 @@ var api.queryStates(request).then(function(historyResults) {
 #### 2.1.8 Fetch current state
 
 It is common to periodically fetch current state of thing to show status of device to user. 
-
-There 3 possibilities of state as listed in 1.1.8. 
 
 In version 3 of example system, for the state from earlier version system, possible from version 1(non trait format), version 2(trait format). The following snippet is for version 3 in example system. 
 ```javascript
