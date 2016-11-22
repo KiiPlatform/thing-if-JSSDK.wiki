@@ -128,7 +128,7 @@ Then defined trait `AirConditioner` and trait version `1`, with the following ac
 Then defined a trait alias `AirConditionerAlias` with thing type `MyAirConditioner`, firmware version `v2`, trait `AirConditioner` and trait version `1`. 
 
 #### 1.1.2 Onboarding
-The thingType and firmwareVersion past to onboarding function, only affect the new thing. For the thing which were onboarded once in old system, can not change thingType and firmwareVersion during onboarding. 
+The thingType and firmwareVersion past to onboarding function, only affect the new thing. For the thing which were onboarded once in old system, thingType and firmwareVersion are ignored during onboarding. 
 
 ```javascript
 var owner = new ThingIF.TypedID(ThingIF.Types.User, "your user id");
@@ -554,7 +554,7 @@ Developer defined trait alias `HumidityAlias` with trait `HumidityController`, t
 Developer defined trait alias `AirConditionerAlias` with trait `AirConditioner`, trait version `1` for firmware version `v3`
 
 #### 2.1.2 Onboarding
-The thingType and firmwareVersion past to onboarding function, only affect the new thing. For the thing which were onboarded once in old system, can not change thingType and firmwareVersion during onboarding. 
+The thingType and firmwareVersion past to onboarding function, only affect the new thing. For the thing which were onboarded once in old system, thingType and firmwareVersion are ignored during onboarding. 
 ```javascript
 var owner = new ThingIF.TypedID(ThingIF.Types.User, "your user id");
 var app = new ThingIF.App("your appID", "your app key", ThingIF.Site.US);
@@ -630,7 +630,7 @@ api.postCommandTrigger(request).then(function(trigger) {
 
 This use case shows querying trait enabled state. 
 
-In the example system of version 3, when drawing graphs for `currentHumidity`, since this state was added in trait enabled version. Not need to query non trait history state for it. In version 3, still need to query state of `currentTemperature`, it is same as 1.1.6. The following snippet only shows query history state of `currentHumidity`. 
+In the example system of version 3, when drawing graphs for `currentHumidity`, since this state was added in trait enabled version. Not need to query non trait history state for it. In version 3, still need to query state of `currentTemperature`, it is same as [1.1.6 Query all ungrouped history state to draw most detailed graph](#116-query-all-ungrouped-history-state-to-draw-most-detailed-graph). The following snippet only shows query history state of `currentHumidity`. 
 
 ```javascript
 var dateFrom // Date instance 
@@ -650,7 +650,7 @@ var api.queryStates(request).then(function(historyResults) {
 #### 2.1.7 Query all grouped history states to draw other graphs
 Aggregation method(MAX, MIN, COUNT, MEAN, SUM) can be applied to grouped history state results for drawing statistics graph.
 
-In the example system of version 3, when drawing graphs for `currentHumidity`, since this state was added in trait enabled version. Not need to query non trait history state for it. In version 3, still need to query state of `currentTemperature`, it is same as 1.1.7. The following snippets only shows query history state of `currentHumidity`. 
+In the example system of version 3, when drawing graphs for `currentHumidity`, since this state was added in trait enabled version. Not need to query non trait history state for it. In version 3, still need to query state of `currentTemperature`, it is same as [1.1.7 Query all grouped history states to draw other graphs](#117-query-all-grouped-history-states-to-draw-other-graphs). The following snippets only shows query history state of `currentHumidity`. 
 
 - draw graph to show average graph
 
@@ -801,7 +801,7 @@ api.postNewCommand(request).then(function(command) {}).catch(function(err) {
 
 #### 2.2.4 Mobile app updated, and firmware version of thing updated but wrong format is applied.
 
-Same as 1.2.4
+Same as [1.2.4 Mobile app updated, and firmware version of thing updated but wrong format is applied.](#124-mobile-app-updated-and-firmware-version-of-thing-updated-but-wrong-format-is-applied)
 
 #### 2.2.5 Command trigged by old trigger(v2)
 
@@ -863,7 +863,7 @@ Define trait alias `HumidityAlias` with firmware version `v4`, trait `HumidityTr
 
 #### 3.1.3 Onboarding
 
-The thingType and firmwareVersion past to onboarding function, only affect the new thing. For the thing which were onboarded once in old system, can not change thingType and firmwareVersion during onboarding. 
+The thingType and firmwareVersion past to onboarding function, only affect the new thing. For the thing which were onboarded once in old system, thingType and firmwareVersion are ignored during onboarding. 
 
 ```javascript
 var owner = new ThingIF.TypedID(ThingIF.Types.User, "your user id");
@@ -1007,9 +1007,9 @@ api.postCommandTrigger(request).then(function(trigger) {}).catch(function(err) {
 It is fine in this case. 
 
 #### 3.2.3 Mobile app updated, firmware version of thing is not updated
-Same as 2.2.3. 
+Same as [2.2.3 Mobile app updated, firmware version of thing is not updated](#223-mobile-app-updated-firmware-version-of-thing-is-not-updated). 
 #### 3.2.4 Mobile app updated, and firmware version of thing updated but wrong format is applied.
-Same as 1.2.4
+Same as [1.2.4 Mobile app updated, and firmware version of thing updated but wrong format is applied.](#124-mobile-app-updated-and-firmware-version-of-thing-updated-but-wrong-format-is-applied)
 #### 3.2.5 Command trigged by old trigger(v3)
 If after the firmware version of thing is updated to v4, commands trigged by the trigger of previous version containing the removed action(like `turnPower`). Since this kind of commands can not pass the validation of trait(like trait `AirConditioner` version 2), the trigger will be disabled by server. 
-The disabled trigger must be informed to user, when user is checking the trigger list for the status of trigger. Snippet is same as 1.2.5
+The disabled trigger must be informed to user, when user is checking the trigger list for the status of trigger. Snippet is same as [1.2.5 Command trigged by old trigger(v1)](#125-command-trigged-by-old-triggerv1)
