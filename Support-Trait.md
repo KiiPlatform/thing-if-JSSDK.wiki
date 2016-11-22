@@ -220,8 +220,8 @@ In example system, in version 1, there were a lot of history states stored in se
 let dateFrom // Date instance 
 let dateTo // Date instance
 let timeRange = new ThingIF.TimeRange(dateFrom, dateTo);
-let request1 = new ThingIF.QueryStateRequest(timeRange);
-let request2 = new ThingIF.QueryStateRequest(timeRange, null, null,
+let request1 = new ThingIF.QueryHistoryStatesRequest(timeRange);
+let request2 = new ThingIF.QueryHistoryStatesRequest(timeRange, null, null,
     "AirConditionerAlias")
 let historyStatesV1 = null;
 
@@ -250,8 +250,8 @@ let dateTo // Date instance
 let timeRange = new ThingIF.TimeRange(dateFrom, dateTo);
 let aggregation = new ThingIF.Aggregation(ThingIF.AggregationType.MEAN,
     "average", "currentTemperature", "integer");
-let request1 = new ThingIF.QueryStateRequest(timeRange, true, aggregation)
-let request2 = new ThingIF.QueryStateRequest(timeRange, true, aggregation,
+let request1 = new ThingIF.QueryHistoryStatesRequest(timeRange, true, aggregation)
+let request2 = new ThingIF.QueryHistoryStatesRequest(timeRange, true, aggregation,
     "AirConditionerAlias")
 let historyStatesV1 = null;
 
@@ -638,7 +638,7 @@ In the example system of version 3, when drawing graphs for `currentHumidity`, s
 let dateFrom // Date instance 
 let dateTo // Date instance
 let timeRange = new ThingIF.TimeRange(dateFrom, dateTo);
-let request = new ThingIF.QueryStateRequest(timeRange, null, null,
+let request = new ThingIF.QueryHistoryStatesRequest(timeRange, null, null,
     "HumidityAlias")
 
 let api.queryStates(request).then(historyResults => {
@@ -664,7 +664,7 @@ let dateTo // Date instance
 let timeRange = new ThingIF.TimeRange(dateFrom, dateTo);
 let aggregation = new ThingIF.Aggregation(ThingIF.AggregationType.MEAN,
     "average", "currentHumidity", "integer");
-let request = new ThingIF.QueryStateRequest(timeRange, true, aggregation,
+let request = new ThingIF.QueryHistoryStatesRequest(timeRange, true, aggregation,
     "HumidityAlias")
 
 let api.queryStates(request).then(historyResults => {
