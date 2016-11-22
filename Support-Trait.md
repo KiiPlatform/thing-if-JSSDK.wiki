@@ -242,8 +242,8 @@ Aggregation method(MAX, MIN, COUNT, MEAN, SUM) can be applied to grouped history
 
   In example system, mobile app draw graph to show average temperature in every 15 minutes. Also need to combine states of version 1 with new version's. 
 
-  ```javascript
-avar dateFrom // Date instance 
+```javascript
+var dateFrom // Date instance 
 var dateTo // Date instance
 var timeRange = new ThingIF.TimeRange(dateFrom, dateTo);
 var aggregation = new ThingIF.Aggregation(ThingIF.AggregationType.MEAN,
@@ -263,7 +263,7 @@ var api.queryStates(request1).then(function(historyResults) {
 }).catch(function(err) {
     // handle the error
 });
-  ```
+```
 - draw graph to show max value of state graph
 
   In example system, mobile app draw graph to show max temperature in every 15 minutes. Also need to combine states of version 1 with new version's. Snippets similar to average graph, so not listed here.
@@ -316,7 +316,7 @@ In example system, the mobile app was not updated, still in version 1(non trait 
 
   Command sent from mobile app was without trait alias, server would return error.
 
-  ```javascript
+```javascript
 var actions = [{
     "setPresetTemperature": 27
 }];
@@ -336,13 +336,13 @@ api.postNewCommand(request).then(function(command) {}).catch(function(err) {
         // handle other error
     }
 });
-  ```
+```
 
 - send command trigger from mobile app
 
   Command and condition in trigger were without trait, server would return error.
 
-  ```javascript
+```javascript
 var actions = [{
     "setPresetTemperature": 27
 }];
@@ -371,7 +371,7 @@ api.postCommandTrigger(request).then(function(trigger) {
         // handle other error
     }
 });
-  ```
+```
 
 #### 1.2.2 Mobile app not update, thing app is not updated. 
 It is fine in this case. 
@@ -384,7 +384,7 @@ Mobile app was updated, so command and trigger using trait format. The firmware 
 
   Since the `Content-Type` header of trait command is `application/vnd.kii.CommandCreationRequest+json`, which require validation from defined, server will response error if the thing is not assigned with thingType, firmware version and trait. Mobile app must recognise this error and perform update of thing type and firmware version.
 
-  ```javascript
+```javascript
 
 // already finished to onboard
 var actions = [{
@@ -400,13 +400,13 @@ api.postNewCommand(request).then(function(command) {
       // mobile app should update firmware version of the thing
     }
 });
-  ```
+```
     
 - send command trigger from mobile app
 
   Trait alias is contained in clause and command, server will response error if the target thing is not configured with trait alias. Mobile app must recognise this error and perform update of thing type and firmware version.
 
-  ```javascript
+```javascript
   var traitAlias = "AirConditionerAlias";
   var actions = [{
       AirConditionerAlias: [{
@@ -430,7 +430,7 @@ api.postNewCommand(request).then(function(command) {
       // must update firmware version of thing.
     }
   });
-  ```
+```
 
 #### 1.2.4 Mobile app updated, and firmware version of thing updated but wrong format is applied.
 
@@ -439,7 +439,7 @@ Following cases can cause error:
 
   If invalid alias is contained in command, like not existing alias, server response error. 
 
-  ```javascript
+```javascript
 // already finished to onboard
 var traitAlias = "NotExistingAlias";
 var actions = [{
@@ -464,7 +464,7 @@ api.postNewCommand(request).then(function(command) {
          }
     }
 });
-  ```
+```
 - Send command with invalid actions
 - Create trigger with invalid alias in command
 - Create trigger with invalid actions in command
@@ -638,7 +638,7 @@ In the example system of version 3, when drawing graphs for `currentHumidity`, s
 
   In example system, mobile app draw graph to show average humidity in every thirty minutes.
 
-  ```javascript
+```javascript
 var dateFrom // Date instance 
 var dateTo // Date instance
 var timeRange = new ThingIF.TimeRange(dateFrom, dateTo);
@@ -653,7 +653,7 @@ var api.queryStates(request).then(function(historyResults) {
 }).catch(function(err) {
     // handle the error
 });
-  ```
+```
 - draw graph to show max value of state graph
 
   In example system, mobile app draw graph to show max humidity in every thirty minutes. Snippets similar to average graph, so not listed here.
@@ -732,7 +732,7 @@ The firmware version of thing must be updated after onboard thing by mobile app(
 
   As list in 2.2.1, there are 3 possibility for action in new firmware version. And because mobile app is already updated. So if the action in command include 2nd kind of action, the server must response error. 
 
-  ```javascript
+```javascript
 // already finished to onboard
 var traitAlias = "HumidityAlias";
 var actions = [{
@@ -751,7 +751,7 @@ api.postNewCommand(request).then(function(command) {}).catch(function(err) {
         // handle the error
     }
 });
-  ```
+```
 
 - send command trigger from mobile app
 
@@ -932,7 +932,7 @@ The mobile app was not updated, still in version 2. And thing app was already up
 
   If mobile app send command container the removed action, server will response error. Mobile app must recognise this error, and inform user to update the mobile app. The following snippet is for this case:
 
-  ```javascript
+```javascript
 var airConditionerAlias = "AirConditionerAlias";
 var actions = {
     AirConditionerAlias: [{
@@ -952,14 +952,14 @@ api.postNewCommand(request).then(function(command) {}).catch(function(err) {
     }
 });
 
-  ```
+```
 - send command trigger from mobile app
   
   If mobile app send trigger only contains existing of action/state, it will be fine. 
 
   If mobile app send trigger contains removed action/state, server will response error. Mobile app must recognise this error, and inform user to update the mobile app. The following snippet is for this case:
 
-  ```javascript
+```javascript
   var traitAlias = "AirConditionerAlias";
   var actions = [{
       AirConditionerAlias: [{
@@ -985,7 +985,7 @@ api.postNewCommand(request).then(function(command) {}).catch(function(err) {
       }
 
   });
-  ```
+```
   
 #### 3.2.2 Mobile app not update, thing app is not updated. 
 It is fine in this case. 
